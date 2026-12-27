@@ -147,6 +147,7 @@ button.type {
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
 }
 .type-qcm { background: #dff5e8; }
+.type-indice { background: #e3eefc; }
 .type-trou { background: #fff0cc; }
 .type-complet { background: #fde0e0; }
 button.type.ok { outline: 2px solid var(--vert); }
@@ -170,8 +171,10 @@ button.fermer {
 }
 .question { text-align: center; }
 .consigne { color: var(--gris); margin: 0; }
+.reposee { display: inline-block; margin: 0 0 6px; padding: 0 10px; border-radius: 10px; background: #efe9fb; color: var(--violet); font-weight: 700; font-size: 0.9rem; }
 .fr { font-size: 1.5rem; font-weight: 800; margin: 4px 0; }
 .it { font-size: 1.5rem; color: var(--vert-fonce); font-weight: 700; margin: 4px 0 12px; letter-spacing: 0.02em; }
+.indice { color: var(--gris); font-size: 1rem; margin: -8px 0 10px; }
 .choix-liste { display: grid; gap: 10px; margin-top: 12px; }
 .choix.juste { background: var(--vert); color: white; box-shadow: 0 5px 0 var(--vert-fonce); }
 .choix.faux { background: var(--rouge); color: white; box-shadow: 0 5px 0 var(--rouge-fonce); }

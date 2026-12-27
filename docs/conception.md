@@ -5,11 +5,12 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 ## Structure
 - **Sujet** → plusieurs **leçons** classées par difficulté → chaque leçon se joue dans plusieurs **types de jeu**.
 - Types de jeu (du plus facile au plus difficile, liste évolutive) :
+  0. **choix avec indice** : choix multiple, avec un indice sous le mot italien (le singulier pour un pluriel, sinon le genre).
   1. **multiple choice** : choisir parmi 3 propositions.
   2. **type missing word** : taper le mot manquant (ex. l'article ou le possessif).
   3. **type answer** : traduire et taper toute la réponse.
 - Sens : question en **français**, réponse en **italien**.
-- Chaque sujet choisit ses types de jeu. Le type le plus difficile **du sujet** sert pour la maîtrise. Ex. « Articles et possessifs » : choix multiple + mot manquant (la réponse complète demanderait l'orthographe des noms, hors objectif).
+- Chaque sujet choisit ses types de jeu. Le type le plus difficile **du sujet** sert pour la maîtrise. Ex. « Articles et possessifs » : choix avec indice + choix multiple + mot manquant (la réponse complète demanderait l'orthographe des noms, hors objectif).
 - Chaque leçon a un **texte d'aide** (détails et explications sur ses notions), ouvert par une icône **« ? »** placée à côté du nom de la leçon, sur l'écran de choix des leçons. L'aide n'est pas accessible pendant une partie.
 - Sujets détaillés : `docs/sujets/` (premier sujet : `articles-possessifs.md`, 15 leçons).
 
@@ -20,6 +21,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - **Bonne réponse** : bref flash vert (0,4 s) puis question suivante, sans clic.
 - **Mauvaise réponse** : « Raté… » + la bonne réponse, et le joueur clique sur « Suivant » (ou Entrée).
 - Après une erreur, la partie continue jusqu'au bout (points et étoiles comptés, mais partie non réussie).
+- Une question ratée est **reposée 2 questions plus loin** (q12 ratée → q14 = q12), à la place d'une autre : la partie garde 20 questions. Ratée à l'avant-dernière → reposée en dernier ; ratée à la dernière → pas reposée. Ratée de nouveau → reposée encore.
 - Pendant la partie : bandeau en haut avec l'avatar et le nom du joueur, le décompte (14/20) et le score.
 - Un type de jeu est **maîtrisé** sur une leçon après **3 parties réussies** (consécutives ou non).
 - Maîtriser un type plus difficile valide les types plus faciles de la même leçon.

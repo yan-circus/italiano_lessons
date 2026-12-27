@@ -6,6 +6,7 @@ export const REUSSITES_POUR_MAITRISE = 3;
 
 /** Types de jeu, du plus facile au plus difficile. */
 export const TYPES = [
+  { id: "indice", nom: "Choix avec indice", niveau: "très facile" },
   { id: "qcm", nom: "Choix multiple", niveau: "facile" },
   { id: "trou", nom: "Mot manquant", niveau: "moyen" },
   { id: "complet", nom: "Réponse complète", niveau: "difficile" },
@@ -17,15 +18,37 @@ export function typesDuSujet(sujet) {
 }
 
 /**
- * Un item s'écrit "français|italien", la partie à trouver entre crochets :
- *   "le chien|[il] cane"   "l'ami|[l']amico"   "mon père|[mio] padre"
+ * Un item s'écrit "français|italien", la partie à trouver entre crochets,
+ * et un indice facultatif entre parenthèses à la fin (montré seulement dans « Choix avec indice ») :
+ *   "le chien|[il] cane"   "l'ami|[l']amico (masculin)"   "les gâteaux|[le] torte (la torta)"
+ * Sans indice écrit, le genre est déduit de la réponse (il, una, mio…).
  */
 export function lireItem(texte) {
-  const [fr, it] = texte.split("|");
-  const m = it.match(/^(.*?)\[(.+?)\](.*)$/);
+  const [fr, brut] = texte.split("|");
+  const avecIndice = brut?.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  const it = avecIndice ? avecIndice[1] : brut;
+  const m = it?.match(/^(.*?)\[(.+?)\](.*)$/);
   if (!fr || !m) throw new Error(`Item mal écrit : ${texte}`);
   const [, avant, reponse, apres] = m;
-  return { fr: fr.trim(), avant, reponse, apres, complet: (avant + reponse + apres).trim() };
+  return {
+    fr: fr.trim(), avant, reponse, apres, complet: (avant + reponse + apres).trim(),
+    indice: avecIndice ? avecIndice[2].trim() : genreDeduit(reponse),
+  };
+}
+
+const MASCULIN = ["il", "lo", "un", "uno", "i", "gli", "dei", "degli",
+  "mio", "tuo", "suo", "nostro", "vostro", "miei", "tuoi", "suoi", "nostri", "vostri"];
+const FEMININ = ["la", "una", "un'", "le", "delle",
+  "mia", "tua", "sua", "nostra", "vostra", "mie", "tue", "sue", "nostre", "vostre"];
+
+/** Genre lu dans la réponse : le possessif, ou l'article si le possessif est « loro ». null si on ne sait pas (l'). */
+export function genreDeduit(reponse) {
+  const mots = reponse.trim().split(/\s+/);
+  let mot = mots.at(-1);
+  if (mot === "loro") mot = mots[0];
+  if (MASCULIN.includes(mot)) return "masculin";
+  if (FEMININ.includes(mot)) return "féminin";
+  return null;
 }
 
 /** Texte italien avec un trou à la place de la réponse. Toujours un espace autour du trou,

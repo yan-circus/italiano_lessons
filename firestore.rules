@@ -31,7 +31,7 @@ service cloud.firestore {
             && request.resource.data.score >= 0
             && request.resource.data.score <= request.resource.data.total
             && request.resource.data.lecon is string
-            && request.resource.data.type in ['qcm', 'trou', 'complet'];
+            && request.resource.data.type in ['indice', 'qcm', 'trou', 'complet'];
           allow update: if false;
           allow delete: if estProprietaire(uid);
         }

@@ -1,10 +1,10 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.5.0";
-import { svgAvatar } from "./avatars.js?v=0.5.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste } from "./jeu.js?v=0.5.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.5.0";
-import { SUJET } from "./contenu/articles-possessifs.js?v=0.5.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.7.0";
+import { svgAvatar } from "./avatars.js?v=0.7.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste } from "./jeu.js?v=0.7.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.7.0";
+import { SUJET } from "./contenu/articles-possessifs.js?v=0.7.0";
 
 export const SUJETS = [SUJET];
 
@@ -106,8 +106,11 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     majBandeau();
     const item = questions[index];
     const consigne = type.id === "complet" ? "Traduis en italien :" : "Complète :";
-    const enonce = [h("p", { class: "consigne" }, consigne), h("p", { class: "fr" }, item.fr)];
+    const enonce = [
+      item.reposee && h("p", { class: "reposee" }, "🔁 Question reposée"),
+      h("p", { class: "consigne" }, consigne), h("p", { class: "fr" }, item.fr)];
     if (type.id !== "complet") enonce.push(h("p", { class: "it" }, texteATrou(item)));
+    if (type.id === "indice" && item.indice) enonce.push(h("p", { class: "indice" }, `(${item.indice})`));
 
     const retour = h("div", { class: "retour" });
     let repondu = false;
@@ -128,6 +131,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       if (bouton) bouton.classList.add(ok ? "juste" : "faux");
       // Bonne réponse : bref flash vert puis question suivante, sans clic.
       if (ok) { setTimeout(suivant, DELAI_BONNE_REPONSE); return; }
+      reposer(item);
       retour.className = "retour " + (ok ? "juste" : "faux");
       retour.replaceChildren(
         h("div", { class: "retour-titre" }, ok ? "Bravo !" : "Raté…"),
@@ -137,7 +141,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     };
 
     let saisie;
-    if (type.id === "qcm") {
+    if (type.id === "qcm" || type.id === "indice") {
       saisie = h("div", { class: "choix-liste" },
         ...propositions(item, lecon).map((p) =>
           h("button", { class: "btn secondaire choix", onclick: (e) => valider(p, e.currentTarget) }, p)));
@@ -158,6 +162,15 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     }
 
     zone.replaceChildren(h("div", { class: "carte question" }, ...enonce, saisie), retour);
+  }
+
+  /** Après une erreur, la même question revient 2 questions plus loin (à la place d'une autre,
+   *  la partie garde 20 questions). Sur l'avant-dernière, elle revient en dernier ; sur la dernière, non. */
+  function reposer(item) {
+    const pos = Math.min(index + 2, total - 1);
+    if (pos <= index) return;
+    questions.splice(pos, 0, { ...item, reposee: true });
+    questions.length = total;
   }
 
   function suivant() {

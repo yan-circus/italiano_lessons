@@ -2,7 +2,9 @@
 
 Un seul sujet, 15 leçons, par ordre de difficulté. Chaque leçon a un texte d'aide (bouton « ? »).
 
-Types de jeu : **choix multiple** et **mot manquant** seulement. Pas de « réponse complète » : le but est l'article et le possessif, pas l'orthographe des noms.
+Types de jeu : **choix avec indice**, **choix multiple** et **mot manquant** seulement.
+Indices : pour un pluriel, le singulier avec son article écrit dans l'item (`"les gâteaux|[le] torte (la torta)"`) ;
+pour un singulier, le genre déduit de la réponse, ou écrit dans l'item pour les mots en l' (`"l'eau|[l']acqua (féminin)"`). Pas de « réponse complète » : le but est l'article et le possessif, pas l'orthographe des noms.
 
 La numérotation affichée suit l'ordre ; les identifiants (`ap-01`…) ne changent pas pour garder la progression des joueurs.
 
