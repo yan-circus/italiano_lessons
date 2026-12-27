@@ -1,11 +1,11 @@
 // Statistiques : tous les joueurs du compte peuvent consulter celles de chacun.
 
-import { h, brut, afficher, etoiles } from "./ui.js?v=0.4.0";
-import { svgAvatar } from "./avatars.js?v=0.4.0";
-import { TYPES, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.4.0";
-import { etatLecon, estReussie } from "./progression.js?v=0.4.0";
-import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.4.0";
-import { SUJETS } from "./ecrans-jeu.js?v=0.4.0";
+import { h, brut, afficher, etoiles } from "./ui.js?v=0.5.0";
+import { svgAvatar } from "./avatars.js?v=0.5.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.5.0";
+import { etatLecon, estReussie } from "./progression.js?v=0.5.0";
+import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.5.0";
+import { SUJETS } from "./ecrans-jeu.js?v=0.5.0";
 
 const DERNIERES = 20; // nombre de parties montrées sur le graphique
 
@@ -23,8 +23,9 @@ export async function ecranStats(ctxStats) {
 
   const reussies = parties.filter(estReussie).length;
   const lecons = SUJETS.flatMap((s) => s.lecons.map((l, i) => ({ sujet: s, lecon: l, num: i + 1 })));
-  const maitrisees = lecons.filter(({ lecon }) => etatLecon(parties, lecon.id).maitrisee).length;
-  const jouees = lecons.filter(({ lecon }) => parties.some((p) => p.lecon === lecon.id));
+  const maitrisees = lecons.filter(({ sujet, lecon }) => etatLecon(parties, lecon.id, typesDuSujet(sujet)).maitrisee).length;
+  const jouees = lecons.filter(({ sujet, lecon }) =>
+    parties.some((p) => p.lecon === lecon.id && typesDuSujet(sujet).some((t) => t.id === p.type)));
 
   afficher(
     h("button", { class: "lien", onclick: ctxStats.retour }, "← Retour"),
@@ -39,7 +40,7 @@ export async function ecranStats(ctxStats) {
       tuile(reussies, "parties réussies"),
       tuile(maitrisees, "leçons maîtrisées")),
     jouees.length
-      ? jouees.map(({ lecon, num }) => carteStatsLecon(parties, lecon, num))
+      ? jouees.map(({ sujet, lecon, num }) => carteStatsLecon(parties, sujet, lecon, num))
       : h("p", { class: "carte centre sujet-desc" }, "Aucune partie jouée pour l'instant."),
   );
 }
@@ -48,9 +49,10 @@ function tuile(valeur, label) {
   return h("div", { class: "tuile" }, h("div", { class: "tuile-valeur" }, valeur), h("div", { class: "tuile-label" }, label));
 }
 
-function carteStatsLecon(parties, lecon, num) {
-  const dela = parties.filter((p) => p.lecon === lecon.id);
-  const etat = etatLecon(parties, lecon.id);
+function carteStatsLecon(parties, sujet, lecon, num) {
+  const TYPES = typesDuSujet(sujet);
+  const dela = parties.filter((p) => p.lecon === lecon.id && TYPES.some((t) => t.id === p.type));
+  const etat = etatLecon(parties, lecon.id, TYPES);
   // Type montré par défaut : le dernier joué.
   let typeChoisi = dela.at(-1).type;
   const zoneGraphe = h("div");

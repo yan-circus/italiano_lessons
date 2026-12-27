@@ -11,6 +11,11 @@ export const TYPES = [
   { id: "complet", nom: "Réponse complète", niveau: "difficile" },
 ];
 
+/** Types de jeu proposés pour un sujet (sujet.types = liste d'ids ; par défaut tous). */
+export function typesDuSujet(sujet) {
+  return sujet.types ? TYPES.filter((t) => sujet.types.includes(t.id)) : TYPES;
+}
+
 /**
  * Un item s'écrit "français|italien", la partie à trouver entre crochets :
  *   "le chien|[il] cane"   "l'ami|[l']amico"   "mon père|[mio] padre"

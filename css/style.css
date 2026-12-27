@@ -140,6 +140,7 @@ button.aide {
   color: var(--bleu); font: inherit; font-weight: 800; font-size: 1.1rem; cursor: pointer; line-height: 1;
 }
 .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.types.n2 { grid-template-columns: repeat(2, 1fr); }
 button.type {
   font: inherit; border: none; border-radius: 12px; padding: 8px 4px; cursor: pointer; color: var(--encre);
   display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1;
@@ -159,6 +160,8 @@ button.type.ok { outline: 2px solid var(--vert); }
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
   background: var(--fond); padding: 6px 0;
 }
+.qui-joue { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; max-width: 34%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.qui-joue .avatar { flex: none; }
 .compteur { flex: 1; text-align: center; font-weight: 800; font-size: 1.3rem; }
 .points { font-weight: 800; font-size: 1.2rem; color: #c48a00; min-width: 52px; text-align: right; }
 button.fermer {

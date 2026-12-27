@@ -9,16 +9,18 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
   2. **type missing word** : taper le mot manquant (ex. l'article ou le possessif).
   3. **type answer** : traduire et taper toute la réponse.
 - Sens : question en **français**, réponse en **italien**.
+- Chaque sujet choisit ses types de jeu. Le type le plus difficile **du sujet** sert pour la maîtrise. Ex. « Articles et possessifs » : choix multiple + mot manquant (la réponse complète demanderait l'orthographe des noms, hors objectif).
 - Chaque leçon a un **texte d'aide** (détails et explications sur ses notions), ouvert par une icône **« ? »** placée à côté du nom de la leçon, sur l'écran de choix des leçons. L'aide n'est pas accessible pendant une partie.
-- Sujets détaillés : `docs/sujets/` (premier sujet : `articles-possessifs.md`, 14 leçons).
+- Sujets détaillés : `docs/sujets/` (premier sujet : `articles-possessifs.md`, 15 leçons).
 
 ## Partie et progression
 - Une partie = **20 questions**.
 - Chaque leçon a une **réserve d'items** (mots ou expressions correspondant à son schéma) **plus grande que 20** ; une partie en tire 20 au hasard, pour ne pas toujours retomber sur les mêmes questions.
 - Partie **réussie** = **20/20**.
-- Après chaque réponse : « juste / faux » + la bonne réponse, puis question suivante (Entrée ou bouton).
+- **Bonne réponse** : bref flash vert (0,4 s) puis question suivante, sans clic.
+- **Mauvaise réponse** : « Raté… » + la bonne réponse, et le joueur clique sur « Suivant » (ou Entrée).
 - Après une erreur, la partie continue jusqu'au bout (points et étoiles comptés, mais partie non réussie).
-- Pendant la partie : bandeau en haut avec le décompte (14/20) et le score.
+- Pendant la partie : bandeau en haut avec l'avatar et le nom du joueur, le décompte (14/20) et le score.
 - Un type de jeu est **maîtrisé** sur une leçon après **3 parties réussies** (consécutives ou non).
 - Maîtriser un type plus difficile valide les types plus faciles de la même leçon.
 - Le joueur peut commencer par n'importe quel type.

@@ -1,8 +1,8 @@
-// Sujet : Articles et possessifs (14 leçons). Voir docs/sujets/articles-possessifs.md
+// Sujet : Articles et possessifs (15 leçons). Voir docs/sujets/articles-possessifs.md
 // Format d'un item : "français|italien" avec la partie à trouver entre [crochets].
 // Choix multiple : leurres tirés de `choix`, ou calculés par `leurres(reponse)`.
 
-import { leurresPossessif } from "../jeu.js?v=0.4.0";
+import { leurresPossessif } from "../jeu.js?v=0.5.0";
 
 // ---------- Leurres ----------
 const DEF_SING = ["il", "lo", "l'", "la"];
@@ -115,9 +115,9 @@ const L2 = {
 
 const L3 = {
   id: "ap-03",
-  titre: "lo / gli",
+  titre: "lo / gli et tous les cas",
   bloc: "Articles définis",
-  choix: ["lo", "gli", "il", "i", "l'"],
+  leurres: leurresAuto,
   aide: `
     <p>Au masculin, on utilise <b>lo</b> (pluriel <b>gli</b>) devant :</p>
     <ul>
@@ -132,7 +132,10 @@ const L3 = {
       <tr><td><b>lo</b> zaino</td><td><b>gli</b> zaini</td></tr>
       <tr><td><b>lo</b> studente</td><td><b>gli</b> studenti</td></tr>
     </table>
-    <p class="attention">⚠️ Ça ne concerne que le <b>masculin</b>. Au féminin, rien ne change : <b>la</b> zia, <b>la</b> scuola.</p>`,
+    <p class="attention">⚠️ Ça ne concerne que le <b>masculin</b>. Au féminin, rien ne change :
+    <b>la</b> zia → <b>le</b> zie, <b>la</b> scuola → <b>le</b> scuole.</p>
+    <p>Cette leçon mélange tous les cas (il, lo, l', la, i, gli, le). Les mots ont toujours
+    <b>le même genre</b> qu'en français : pense au genre du mot français, puis regarde la première lettre du mot italien.</p>`,
   items: [
     "le sac à dos|[lo] zaino", "les sacs à dos|[gli] zaini",
     "l'étudiant|[lo] studente", "les étudiants|[gli] studenti",
@@ -153,6 +156,18 @@ const L3 = {
     "le yaourt|[lo] yogurt",
     "le pneu|[lo] pneumatico", "les pneus|[gli] pneumatici",
     "le scorpion|[lo] scorpione",
+    // féminins (même genre qu'en français) : pas de « lo » au féminin
+    "la tante|[la] zia", "les tantes|[le] zie",
+    "l'école|[la] scuola", "les écoles|[le] scuole",
+    "l'étoile|[la] stella", "les étoiles|[le] stelle",
+    "la plage|[la] spiaggia", "les plages|[le] spiagge",
+    "la soupe|[la] zuppa",
+    "l'équipe|[la] squadra", "les équipes|[le] squadre",
+    "l'étudiante|[la] studentessa", "les étudiantes|[le] studentesse",
+    "l'écharpe|[la] sciarpa", "l'histoire|[la] storia", "l'épaule|[la] spalla",
+    // rappels des leçons 1 et 2
+    "le chien|[il] cane", "les livres|[i] libri", "la porte|[la] porta", "les maisons|[le] case",
+    "l'ami|[l']amico", "les arbres|[gli] alberi", "l'amie|[l']amica", "les îles|[le] isole",
   ],
 };
 
@@ -167,6 +182,42 @@ const PIEGES_GENRE_DEF = [
   "la botte|[lo] stivale", "les bottes|[gli] stivali",
   "l'erreur|[lo] sbaglio", "la grève|[lo] sciopero",
 ];
+
+const L_GENRE = {
+  id: "ap-genre",
+  titre: "Genre différent du français",
+  bloc: "Articles définis",
+  leurres: leurresAuto,
+  aide: `
+    <p>Certains mots n'ont <b>pas le même genre</b> en italien et en français. C'est un piège fréquent :
+    il ne faut pas se fier au français.</p>
+    <table class="tableau">
+      <tr><th>Français</th><th>Italien</th></tr>
+      <tr><td>la mer, la fleur, la dent</td><td><b>il</b> mare, <b>il</b> fiore, <b>il</b> dente</td></tr>
+      <tr><td>la table, la couleur</td><td><b>il</b> tavolo, <b>il</b> colore</td></tr>
+      <tr><td>la botte, la grève</td><td><b>lo</b> stivale, <b>lo</b> sciopero</td></tr>
+      <tr><td>le stylo, le sac, le gâteau</td><td><b>la</b> penna, <b>la</b> borsa, <b>la</b> torta</td></tr>
+    </table>
+    <p><b>Astuce : fais confiance à la fin du mot italien.</b></p>
+    <ul>
+      <li><b>-o</b> → presque toujours masculin (il tavolo, il gelato)</li>
+      <li><b>-a</b> → presque toujours féminin (la penna, la torta)</li>
+      <li><b>-e</b> → masculin ou féminin : à apprendre (il fiore, il mare, mais la chiave)</li>
+    </ul>
+    <p class="attention">⚠️ Exceptions en <b>-a</b> masculines : <b>il</b> problema, <b>il</b> pianeta (pluriel : i problemi, i pianeti).</p>`,
+  items: [
+    ...PIEGES_GENRE_DEF,
+    "les tables|[i] tavoli", "les cuillères|[i] cucchiai", "les gâteaux|[le] torte", "les sacs|[le] borse",
+    "le nuage|[la] nuvola", "les nuages|[le] nuvole",
+    "le printemps|[la] primavera",
+    "la valeur|[il] valore", "la chaleur|[il] calore",
+    "le mensonge|[la] bugia", "les mensonges|[le] bugie",
+    "le dos|[la] schiena",
+    "la souris|[il] topo", "les souris|[i] topi",
+    "le choix|[la] scelta",
+    "la planète|[il] pianeta", "les planètes|[i] pianeti",
+  ],
+};
 
 const L4 = {
   id: "ap-04",
@@ -183,7 +234,7 @@ const L4 = {
       <tr><th>Féminin</th><td>la</td><td>le</td></tr>
       <tr><th>Fém. (voyelle)</th><td>l'</td><td>le</td></tr>
     </table>
-    <p class="attention">⚠️ Nouveau piège : certains mots <b>changent de genre</b> entre le français et l'italien.<br>
+    <p class="attention">⚠️ N'oublie pas les mots qui <b>changent de genre</b> entre le français et l'italien (leçon précédente).<br>
     <i>la mer</i> = <b>il</b> mare, <i>la fleur</i> = <b>il</b> fiore, <i>la dent</i> = <b>il</b> dente,
     <i>le stylo</i> = <b>la</b> penna, <i>le sac</i> = <b>la</b> borsa.</p>
     <p>Et un mot masculin en <b>-a</b> : <b>il</b> problema → <b>i</b> problemi.</p>`,
@@ -506,12 +557,14 @@ const L14 = {
   items: [], // rempli ci-dessous avec toutes les autres leçons
 };
 
-const LECONS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14];
-L14.items = [...new Set(LECONS.slice(0, 13).flatMap((l) => l.items))];
+const LECONS = [L1, L2, L3, L_GENRE, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14];
+L14.items = [...new Set(LECONS.filter((l) => l !== L14).flatMap((l) => l.items))];
 
 export const SUJET = {
   id: "articles-possessifs",
   titre: "Articles et possessifs",
   description: "le, la, les · un, une, des · mon, ton, son…",
   lecons: LECONS,
+  // Pas de « réponse complète » : le but est l'article et le possessif, pas l'orthographe des noms.
+  types: ["qcm", "trou"],
 };

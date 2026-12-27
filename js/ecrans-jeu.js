@@ -1,11 +1,14 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.4.0";
-import { TYPES, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste } from "./jeu.js?v=0.4.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.4.0";
-import { SUJET } from "./contenu/articles-possessifs.js?v=0.4.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.5.0";
+import { svgAvatar } from "./avatars.js?v=0.5.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste } from "./jeu.js?v=0.5.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.5.0";
+import { SUJET } from "./contenu/articles-possessifs.js?v=0.5.0";
 
 export const SUJETS = [SUJET];
+
+const DELAI_BONNE_REPONSE = 400; // ms
 
 /**
  * ctx : { stockage, parties, entete() }
@@ -48,7 +51,8 @@ export function ecranLecons(ctx, sujet) {
 }
 
 function carteLecon(ctx, sujet, lecon, num) {
-  const e = etatLecon(ctx.parties, lecon.id);
+  const types = typesDuSujet(sujet);
+  const e = etatLecon(ctx.parties, lecon.id, types);
   const dispo = lecon.items.length > 0;
   return h("div", { class: "carte lecon" + (e.maitrisee ? " maitrisee" : "") + (dispo ? "" : " a-venir") },
     h("div", { class: "lecon-tete" },
@@ -56,7 +60,7 @@ function carteLecon(ctx, sujet, lecon, num) {
       h("span", { class: "lecon-titre" }, lecon.titre),
       h("button", { class: "aide", "aria-label": "Aide", onclick: () => modale(lecon.titre, h("div", { html: lecon.aide })) }, "?")),
     dispo
-      ? h("div", { class: "types" }, ...TYPES.map((t, i) => {
+      ? h("div", { class: `types n${types.length}` }, ...types.map((t, i) => {
           const et = e.types[i];
           return h("button", { class: `type type-${t.id}` + (et.maitrise ? " ok" : ""), onclick: () => ecranPartie(ctx, sujet, lecon, t) },
             h("span", { class: "type-nom" }, t.nom),
@@ -86,6 +90,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   afficher(
     h("div", { class: "bandeau" },
       h("button", { class: "fermer", "aria-label": "Quitter", onclick: quitter }, "✕"),
+      ctx.joueur && h("span", { class: "qui-joue" }, brut(svgAvatar(ctx.joueur.avatar, 34)), h("span", {}, ctx.joueur.nom)),
       compteur, points),
     barre,
     zone,
@@ -121,6 +126,8 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       const champ = zone.querySelector("input");
       if (champ) { champ.readOnly = true; champ.classList.add(ok ? "juste" : "faux"); }
       if (bouton) bouton.classList.add(ok ? "juste" : "faux");
+      // Bonne réponse : bref flash vert puis question suivante, sans clic.
+      if (ok) { setTimeout(suivant, DELAI_BONNE_REPONSE); return; }
       retour.className = "retour " + (ok ? "juste" : "faux");
       retour.replaceChildren(
         h("div", { class: "retour-titre" }, ok ? "Bravo !" : "Raté…"),
@@ -141,7 +148,8 @@ export function ecranPartie(ctx, sujet, lecon, type) {
         onkeydown: (e) => {
           if (e.key !== "Enter") return;
           e.preventDefault();
-          if (repondu) suivant(); else valider(champ.value);
+          if (!repondu) valider(champ.value);
+          else if (zone.querySelector(".suivant")) suivant();
         },
       });
       saisie = h("div", { class: "saisie" }, champ,
@@ -177,7 +185,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
 function ecranResultat(ctx, sujet, lecon, type, partie) {
   const n = etoiles(partie.score);
   const reussie = estReussie(partie);
-  const e = etatLecon(ctx.parties, lecon.id).types.find((t) => t.type === type.id);
+  const e = etatLecon(ctx.parties, lecon.id, typesDuSujet(sujet)).types.find((t) => t.type === type.id);
   let message;
   if (e.maitrise) message = `Tu maîtrises « ${type.nom} » sur cette leçon !`;
   else if (reussie) message = `Leçon réussie : ${e.reussites}/${REUSSITES_POUR_MAITRISE} pour maîtriser « ${type.nom} ».`;
