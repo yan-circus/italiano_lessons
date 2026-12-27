@@ -1,0 +1,195 @@
+// Écrans du jeu : sujets, leçons, partie, résultat.
+
+import { h, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.4.0";
+import { TYPES, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste } from "./jeu.js?v=0.4.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.4.0";
+import { SUJET } from "./contenu/articles-possessifs.js?v=0.4.0";
+
+export const SUJETS = [SUJET];
+
+/**
+ * ctx : { stockage, parties, entete() }
+ *  - stockage.ajouterPartie(partie)
+ *  - parties : parties déjà jouées par le joueur courant
+ *  - entete() : barre du haut (joueur courant, menu) ou null
+ */
+
+// ---------- Liste des sujets ----------
+export function ecranSujets(ctx) {
+  afficher(
+    ctx.entete?.(),
+    h("h2", {}, "Choisis un sujet"),
+    ...SUJETS.map((s) => {
+      const e = etatSujet(ctx.parties, s);
+      return h("button", { class: "carte sujet", onclick: () => ecranLecons(ctx, s) },
+        h("div", { class: "sujet-titre" }, s.titre, e.maitrise && h("span", { class: "badge-or" }, "Maîtrisé !")),
+        h("div", { class: "sujet-desc" }, s.description),
+        h("div", { class: "barre" }, h("div", { style: `width:${(100 * e.maitrisees) / e.total}%` })),
+        h("div", { class: "sujet-desc" }, `${e.maitrisees} / ${e.total} leçons maîtrisées`));
+    }),
+  );
+}
+
+// ---------- Liste des leçons d'un sujet ----------
+export function ecranLecons(ctx, sujet) {
+  const blocs = [];
+  for (const [i, l] of sujet.lecons.entries()) {
+    if (!blocs.length || blocs.at(-1).nom !== l.bloc) blocs.push({ nom: l.bloc, lecons: [] });
+    blocs.at(-1).lecons.push({ l, num: i + 1 });
+  }
+  afficher(
+    ctx.entete?.(),
+    h("button", { class: "lien retour", onclick: () => ecranSujets(ctx) }, "← Sujets"),
+    h("h2", {}, sujet.titre),
+    ...blocs.map((b) => h("section", {},
+      h("h3", { class: "bloc" }, b.nom),
+      ...b.lecons.map(({ l, num }) => carteLecon(ctx, sujet, l, num)))),
+  );
+}
+
+function carteLecon(ctx, sujet, lecon, num) {
+  const e = etatLecon(ctx.parties, lecon.id);
+  const dispo = lecon.items.length > 0;
+  return h("div", { class: "carte lecon" + (e.maitrisee ? " maitrisee" : "") + (dispo ? "" : " a-venir") },
+    h("div", { class: "lecon-tete" },
+      h("span", { class: "num" }, num),
+      h("span", { class: "lecon-titre" }, lecon.titre),
+      h("button", { class: "aide", "aria-label": "Aide", onclick: () => modale(lecon.titre, h("div", { html: lecon.aide })) }, "?")),
+    dispo
+      ? h("div", { class: "types" }, ...TYPES.map((t, i) => {
+          const et = e.types[i];
+          return h("button", { class: `type type-${t.id}` + (et.maitrise ? " ok" : ""), onclick: () => ecranPartie(ctx, sujet, lecon, t) },
+            h("span", { class: "type-nom" }, t.nom),
+            h("span", { class: "type-etat" },
+              et.maitrise ? "✓ maîtrisé" : `${et.reussites}/${REUSSITES_POUR_MAITRISE}`),
+            dessinEtoiles(et.etoiles));
+        }))
+      : h("div", { class: "sujet-desc" }, "Bientôt disponible"));
+}
+
+// ---------- Partie ----------
+export function ecranPartie(ctx, sujet, lecon, type) {
+  const questions = tirerQuestions(lecon);
+  const total = Math.min(QUESTIONS_PAR_PARTIE, questions.length);
+  let index = 0;
+  let score = 0;
+
+  const compteur = h("span", { class: "compteur" });
+  const points = h("span", { class: "points" });
+  const barre = h("div", { class: "barre fine" }, h("div"));
+  const zone = h("div", { class: "zone-question" });
+
+  const quitter = () => {
+    if (index === 0 || confirm("Quitter la partie ? Elle ne sera pas comptée.")) ecranLecons(ctx, sujet);
+  };
+
+  afficher(
+    h("div", { class: "bandeau" },
+      h("button", { class: "fermer", "aria-label": "Quitter", onclick: quitter }, "✕"),
+      compteur, points),
+    barre,
+    zone,
+  );
+
+  function majBandeau() {
+    compteur.textContent = `${Math.min(index + 1, total)}/${total}`;
+    points.textContent = `★ ${score}`;
+    barre.firstChild.style.width = `${(100 * index) / total}%`;
+  }
+
+  function question() {
+    majBandeau();
+    const item = questions[index];
+    const consigne = type.id === "complet" ? "Traduis en italien :" : "Complète :";
+    const enonce = [h("p", { class: "consigne" }, consigne), h("p", { class: "fr" }, item.fr)];
+    if (type.id !== "complet") enonce.push(h("p", { class: "it" }, texteATrou(item)));
+
+    const retour = h("div", { class: "retour" });
+    let repondu = false;
+
+    const valider = (tape, bouton) => {
+      if (repondu) return;
+      const solution = type.id === "complet" ? item.complet : item.reponse;
+      if (!tape.trim()) return;
+      repondu = true;
+      const ok = estJuste(tape, solution);
+      if (ok) score++;
+      majBandeau();
+      zone.querySelectorAll("button.choix, button.valider").forEach((b) => (b.disabled = true));
+      // Le champ reste actif (lecture seule) pour garder le clavier mobile ouvert ;
+      // la touche Entrée y passe alors à la question suivante.
+      const champ = zone.querySelector("input");
+      if (champ) { champ.readOnly = true; champ.classList.add(ok ? "juste" : "faux"); }
+      if (bouton) bouton.classList.add(ok ? "juste" : "faux");
+      retour.className = "retour " + (ok ? "juste" : "faux");
+      retour.replaceChildren(
+        h("div", { class: "retour-titre" }, ok ? "Bravo !" : "Raté…"),
+        h("div", {}, ok ? item.complet : h("span", {}, "La bonne réponse : ", h("b", {}, item.complet))),
+        h("button", { class: "btn large suivant", onclick: suivant }, index + 1 < total ? "Suivant" : "Voir le résultat"));
+      if (!champ) retour.querySelector(".suivant").focus();
+    };
+
+    let saisie;
+    if (type.id === "qcm") {
+      saisie = h("div", { class: "choix-liste" },
+        ...propositions(item, lecon).map((p) =>
+          h("button", { class: "btn secondaire choix", onclick: (e) => valider(p, e.currentTarget) }, p)));
+    } else {
+      const champ = h("input", {
+        type: "text", class: "champ", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
+        enterkeyhint: "done", placeholder: type.id === "trou" ? "le mot manquant" : "la phrase en italien",
+        onkeydown: (e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          if (repondu) suivant(); else valider(champ.value);
+        },
+      });
+      saisie = h("div", { class: "saisie" }, champ,
+        h("button", { class: "btn valider", onclick: () => valider(champ.value) }, "OK"));
+      setTimeout(() => champ.focus(), 0);
+    }
+
+    zone.replaceChildren(h("div", { class: "carte question" }, ...enonce, saisie), retour);
+  }
+
+  function suivant() {
+    index++;
+    if (index < total) question();
+    else terminer();
+  }
+
+  async function terminer() {
+    const partie = { lecon: lecon.id, sujet: sujet.id, type: type.id, score, total, date: Date.now() };
+    ctx.parties.push(partie);
+    try {
+      await ctx.stockage.ajouterPartie(partie);
+    } catch (err) {
+      console.error(err);
+      alert("La partie n'a pas pu être enregistrée : " + err.message);
+    }
+    ecranResultat(ctx, sujet, lecon, type, partie);
+  }
+
+  question();
+}
+
+// ---------- Résultat ----------
+function ecranResultat(ctx, sujet, lecon, type, partie) {
+  const n = etoiles(partie.score);
+  const reussie = estReussie(partie);
+  const e = etatLecon(ctx.parties, lecon.id).types.find((t) => t.type === type.id);
+  let message;
+  if (e.maitrise) message = `Tu maîtrises « ${type.nom} » sur cette leçon !`;
+  else if (reussie) message = `Leçon réussie : ${e.reussites}/${REUSSITES_POUR_MAITRISE} pour maîtriser « ${type.nom} ».`;
+  else message = `Il faut 20/20 pour réussir la leçon. Réussites : ${e.reussites}/${REUSSITES_POUR_MAITRISE}.`;
+
+  afficher(
+    h("div", { class: "resultat" },
+      h("h2", {}, reussie ? "Parfait !" : n ? "Bien joué !" : "Continue !"),
+      h("div", { class: "grosses-etoiles" }, dessinEtoiles(n)),
+      h("div", { class: "gros-score" }, `${partie.score}/${partie.total}`),
+      h("p", {}, message),
+      h("button", { class: "btn large", onclick: () => ecranPartie(ctx, sujet, lecon, type) }, "Rejouer"),
+      h("button", { class: "btn secondaire large", onclick: () => ecranLecons(ctx, sujet) }, "Retour aux leçons")),
+  );
+}

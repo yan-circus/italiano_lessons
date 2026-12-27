@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Chaque compte (superviseur connecté) ne voit et ne modifie que ses propres données :
+//   comptes/{uid}
+//   comptes/{uid}/joueurs/{joueurId}
+//   comptes/{uid}/joueurs/{joueurId}/parties/{partieId}
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function estProprietaire(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /comptes/{uid} {
+      allow read, write: if estProprietaire(uid);
+
+      match /joueurs/{joueurId} {
+        allow read, delete: if estProprietaire(uid);
+        allow create, update: if estProprietaire(uid)
+          && request.resource.data.nom is string
+          && request.resource.data.nom.size() > 0
+          && request.resource.data.nom.size() <= 30
+          && request.resource.data.avatar is string;
+
+        match /parties/{partieId} {
+          allow read: if estProprietaire(uid);
+          // Une partie est enregistrée une fois et n'est plus modifiée.
+          allow create: if estProprietaire(uid)
+            && request.resource.data.score is int
+            && request.resource.data.total is int
+            && request.resource.data.score >= 0
+            && request.resource.data.score <= request.resource.data.total
+            && request.resource.data.lecon is string
+            && request.resource.data.type in ['qcm', 'trou', 'complet'];
+          allow update: if false;
+          allow delete: if estProprietaire(uid);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# Conception du jeu
+
+Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et seront ajustées en testant.
+
+## Structure
+- **Sujet** → plusieurs **leçons** classées par difficulté → chaque leçon se joue dans plusieurs **types de jeu**.
+- Types de jeu (du plus facile au plus difficile, liste évolutive) :
+  1. **multiple choice** : choisir parmi 3 propositions.
+  2. **type missing word** : taper le mot manquant (ex. l'article ou le possessif).
+  3. **type answer** : traduire et taper toute la réponse.
+- Sens : question en **français**, réponse en **italien**.
+- Chaque leçon a un **texte d'aide** (détails et explications sur ses notions), ouvert par une icône **« ? »** placée à côté du nom de la leçon, sur l'écran de choix des leçons. L'aide n'est pas accessible pendant une partie.
+- Sujets détaillés : `docs/sujets/` (premier sujet : `articles-possessifs.md`, 14 leçons).
+
+## Partie et progression
+- Une partie = **20 questions**.
+- Chaque leçon a une **réserve d'items** (mots ou expressions correspondant à son schéma) **plus grande que 20** ; une partie en tire 20 au hasard, pour ne pas toujours retomber sur les mêmes questions.
+- Partie **réussie** = **20/20**.
+- Après chaque réponse : « juste / faux » + la bonne réponse, puis question suivante (Entrée ou bouton).
+- Après une erreur, la partie continue jusqu'au bout (points et étoiles comptés, mais partie non réussie).
+- Pendant la partie : bandeau en haut avec le décompte (14/20) et le score.
+- Un type de jeu est **maîtrisé** sur une leçon après **3 parties réussies** (consécutives ou non).
+- Maîtriser un type plus difficile valide les types plus faciles de la même leçon.
+- Le joueur peut commencer par n'importe quel type.
+- Toutes les leçons sont ouvertes dès le départ (pour le moment).
+- Un **sujet** est maîtrisé quand toutes ses leçons sont maîtrisées dans le type le plus difficile.
+
+## Vérification des réponses tapées
+- Comparaison **sans tenir compte des majuscules** (tout passé en minuscules).
+- Apostrophes `’` `‘` `´` `` ` `` traitées comme `'`.
+- Espaces en trop ignorés (début, fin, espaces multiples).
+- Les **accents restent comptés** (*è* « est » ≠ *e* « et »).
+
+## Score
+- 1 point par bonne réponse (max 20 par partie).
+- Étoiles : ★★★ = 20 points, ★★ = 15 points, ★ = 10 points.
+
+## Joueurs
+- Un **superviseur** crée le compte (seul à avoir un mot de passe) avec au moins un joueur, et peut en ajouter d'autres.
+- Le superviseur est lui-même un joueur.
+- Une fois connecté, on passe d'un joueur à l'autre sans mot de passe.
+- Chaque joueur a un **nom** et un **avatar** (petite sélection de monstres ludiques).
+
+## Statistiques
+- Accessibles à tous les joueurs du compte.
+- Pistes : nombre de parties jouées par leçon, courbe des réussites par leçon et type de jeu. À affiner.

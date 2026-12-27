@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="avatar" viewBox="0 0 100 100" width="64" height="64" role="img" aria-label="Pepo">
+    <path d="M38 20 Q30 6 24 4" fill="none" stroke="#2d2a40" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M62 20 Q70 6 76 4" fill="none" stroke="#2d2a40" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="24" cy="5" r="5" fill="#ffc93c" stroke="#2d2a40" stroke-width="2.5"/>
+        <circle cx="76" cy="5" r="5" fill="#ffc93c" stroke="#2d2a40" stroke-width="2.5"/>
+    <path d="M50 14 C76 14 88 34 88 58 C88 80 72 92 50 92 C28 92 12 80 12 58 C12 34 24 14 50 14 Z" fill="#2fb36d" stroke="#2d2a40" stroke-width="2.5"/>
+    <circle cx="26" cy="74" r="4" fill="#fff" opacity="0.35"/><circle cx="74" cy="78" r="5" fill="#fff" opacity="0.35"/><circle cx="68" cy="24" r="3" fill="#fff" opacity="0.35"/>
+    <ellipse cx="30" cy="60" rx="6" ry="3.5" fill="#ff8aa6" opacity="0.6"/>
+    <ellipse cx="70" cy="60" rx="6" ry="3.5" fill="#ff8aa6" opacity="0.6"/>
+    <circle cx="37" cy="44" r="10" fill="#fff" stroke="#2d2a40" stroke-width="2.5"/>
+    <circle cx="39" cy="45.5" r="4.8" fill="#2d2a40"/>
+    <circle cx="40.8" cy="42.8" r="1.7000000000000002" fill="#fff"/><circle cx="63" cy="44" r="10" fill="#fff" stroke="#2d2a40" stroke-width="2.5"/>
+    <circle cx="65" cy="45.5" r="4.8" fill="#2d2a40"/>
+    <circle cx="66.8" cy="42.8" r="1.7000000000000002" fill="#fff"/>
+    <path d="M36 67 Q50 79 64 67" fill="none" stroke="#2d2a40" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
