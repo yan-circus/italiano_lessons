@@ -1,8 +1,8 @@
 // Clavier à l'écran du jeu (écrans tactiles) : AZERTY minuscule à la largeur de l'écran.
 // Les touches inutiles pour la leçon sont grisées et inactives.
 
-import { h } from "./ui.js?v=0.8.0";
-import { lettresUtiles } from "./jeu.js?v=0.8.0";
+import { h } from "./ui.js?v=0.8.1";
+import { lettresUtiles } from "./jeu.js?v=0.8.1";
 
 /** Agrandissement invisible de la touche attendue (+25 %, soit 12,5 % de chaque côté). */
 const AGRANDISSEMENT = 0.25;
@@ -39,9 +39,9 @@ export function creerClavier({ sujet, lecon, surLettre, surEffacer, surValider, 
   const lettre = (c) => touche(c, c, "", actives.has(c));
 
   const clavier = h("div", { class: "clavier" },
-    h("div", { class: "rangee" }, ...RANGEES[0].map(lettre)),
+    h("div", { class: "rangee" }, ...RANGEES[0].map(lettre), touche(EFFACER, EFFACER, "effacer")),
     h("div", { class: "rangee" }, ...RANGEES[1].map(lettre)),
-    h("div", { class: "rangee" }, ...RANGEES[2].map(lettre), ...accents.map(lettre), touche(EFFACER, EFFACER, "effacer")),
+    h("div", { class: "rangee" }, ...RANGEES[2].map(lettre), ...accents.map(lettre)),
     h("div", { class: "rangee" }, touche(ESPACE, "espace", "espace", actives.has(ESPACE)), touche("ok", "OK", "ok")));
 
   /** Touche retenue pour un appui : la touche attendue si l'appui tombe dans sa zone agrandie. */

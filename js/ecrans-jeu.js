@@ -1,11 +1,11 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.8.0";
-import { svgAvatar } from "./avatars.js?v=0.8.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.8.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.8.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.8.0";
-import { SUJET } from "./contenu/articles-possessifs.js?v=0.8.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.8.1";
+import { svgAvatar } from "./avatars.js?v=0.8.1";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.8.1";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.8.1";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.8.1";
+import { SUJET } from "./contenu/articles-possessifs.js?v=0.8.1";
 
 export const SUJETS = [SUJET];
 

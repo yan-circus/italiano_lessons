@@ -1,11 +1,11 @@
 // Écrans du compte : accueil, connexion, création de compte, choix et ajout de joueur.
 
-import { h, brut, afficher } from "./ui.js?v=0.8.0";
-import { svgAvatar, AVATARS } from "./avatars.js?v=0.8.0";
+import { h, brut, afficher } from "./ui.js?v=0.8.1";
+import { svgAvatar, AVATARS } from "./avatars.js?v=0.8.1";
 import {
   creerCompte, connecter, deconnecter, reinitialiserMotDePasse, messageErreur,
   listerJoueurs, ajouterJoueur,
-} from "./firebase.js?v=0.8.0";
+} from "./firebase.js?v=0.8.1";
 
 const avatar = (id, taille) => brut(svgAvatar(id, taille));
 
