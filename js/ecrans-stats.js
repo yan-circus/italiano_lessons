@@ -1,11 +1,11 @@
 // Statistiques : tous les joueurs du compte peuvent consulter celles de chacun.
 
-import { h, brut, afficher, etoiles } from "./ui.js?v=0.8.2";
-import { svgAvatar } from "./avatars.js?v=0.8.2";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.8.2";
-import { etatLecon, estReussie } from "./progression.js?v=0.8.2";
-import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.8.2";
-import { SUJETS } from "./ecrans-jeu.js?v=0.8.2";
+import { h, brut, afficher, etoiles } from "./ui.js?v=0.9.0";
+import { svgAvatar } from "./avatars.js?v=0.9.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.9.0";
+import { etatLecon, estReussie } from "./progression.js?v=0.9.0";
+import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.9.0";
+import { SUJETS } from "./ecrans-jeu.js?v=0.9.0";
 
 const DERNIERES = 20; // nombre de parties montrées sur le graphique
 
@@ -40,7 +40,11 @@ export async function ecranStats(ctxStats) {
       tuile(reussies, "parties réussies"),
       tuile(maitrisees, "leçons maîtrisées")),
     jouees.length
-      ? jouees.map(({ sujet, lecon, num }) => carteStatsLecon(parties, sujet, lecon, num))
+      ? SUJETS.flatMap((s) => {
+        const duSujet = jouees.filter((j) => j.sujet === s);
+        return duSujet.length ? [h("h3", { class: "bloc" }, s.titre),
+          ...duSujet.map(({ sujet, lecon, num }) => carteStatsLecon(parties, sujet, lecon, num))] : [];
+      })
       : h("p", { class: "carte centre sujet-desc" }, "Aucune partie jouée pour l'instant."),
   );
 }

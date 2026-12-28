@@ -21,6 +21,8 @@ export function typesDuSujet(sujet) {
  * Un item s'écrit "français|italien", la partie à trouver entre crochets,
  * et un indice facultatif entre parenthèses à la fin (montré seulement dans « Choix avec indice ») :
  *   "le chien|[il] cane"   "l'ami|[l']amico (masculin)"   "les gâteaux|[le] torte (la torta)"
+ * Plusieurs réponses acceptées : "[adesso/ora]" ; la première est celle qu'on montre.
+ * Si la phrase française commence par une majuscule, la phrase italienne complète aussi.
  * Sans indice écrit, le genre est déduit de la réponse (il, una, mio…).
  */
 export function lireItem(texte) {
@@ -29,9 +31,13 @@ export function lireItem(texte) {
   const it = avecIndice ? avecIndice[1] : brut;
   const m = it?.match(/^(.*?)\[(.+?)\](.*)$/);
   if (!fr || !m) throw new Error(`Item mal écrit : ${texte}`);
-  const [, avant, reponse, apres] = m;
+  const [, avant, solutions, apres] = m;
+  const reponses = solutions.split("/").map((r) => r.trim());
+  const reponse = reponses[0];
+  let complet = (avant + reponse + apres).trim();
+  if (/^\p{Lu}/u.test(fr.trim())) complet = complet[0].toUpperCase() + complet.slice(1);
   return {
-    fr: fr.trim(), avant, reponse, apres, complet: (avant + reponse + apres).trim(),
+    fr: fr.trim(), avant, reponse, reponses, apres, complet,
     indice: avecIndice ? avecIndice[2].trim() : genreDeduit(reponse),
   };
 }
@@ -77,7 +83,7 @@ export function estJuste(tape, solution) {
 
 /** Caractères présents dans les réponses d'une liste d'items (touches actives du clavier). */
 export function lettresUtiles(items) {
-  return new Set(items.flatMap((t) => [...normaliser(lireItem(t).reponse)]));
+  return new Set(items.flatMap((t) => [...lireItem(t).reponses.map(normaliser).join("")]));
 }
 
 function melanger(tab, alea = Math.random) {
@@ -93,8 +99,10 @@ function melanger(tab, alea = Math.random) {
 export function propositions(item, lecon, alea = Math.random) {
   const leurres = lecon.leurres
     ? lecon.leurres(item.reponse)
-    : lecon.choix.filter((c) => normaliser(c) !== normaliser(item.reponse));
-  const deux = melanger([...new Set(leurres)], alea).slice(0, 2);
+    : lecon.choix;
+  // Jamais un synonyme accepté comme mauvais choix.
+  const faux = leurres.filter((c) => !item.reponses.some((r) => estJuste(c, r)));
+  const deux = melanger([...new Set(faux)], alea).slice(0, 2);
   return melanger([item.reponse, ...deux], alea);
 }
 

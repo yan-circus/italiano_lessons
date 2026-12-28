@@ -192,6 +192,7 @@ button.fermer {
 .retour-titre { font-weight: 800; font-size: 1.4rem; }
 .retour.juste .retour-titre { color: var(--vert-fonce); }
 .retour.faux .retour-titre { color: var(--rouge-fonce); }
+.retour .aussi { font-size: 1rem; color: var(--gris); }
 .retour .btn { margin-top: 10px; }
 
 /* ===== Clavier à l'écran (js/clavier.js) ===== */

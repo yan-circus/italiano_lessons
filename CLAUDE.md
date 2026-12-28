@@ -22,7 +22,7 @@ Jeu pédagogique pour apprendre la **grammaire italienne** à des joueurs **fran
 - `js/progression.js` : maîtrise calculée à partir de la liste des parties.
 - `js/firebase.js` : Auth + Firestore (`comptes/{uid}/joueurs/{id}/parties/{id}`).
 - `js/ecrans-*.js` : écrans (compte, jeu, stats). `js/avatars.js` : monstres SVG.
-- `js/contenu/<sujet>.js` : contenu d'un sujet. Item = `"français|italien"`, partie à trouver entre `[crochets]`.
+- `js/contenu/<sujet>.js` : contenu d'un sujet. Item = `"français|italien"`, partie à trouver entre `[crochets]` ; synonymes acceptés avec `/` : `[adesso/ora]`.
 
 ## Développement
 - Serveur local sans cache : `python3 tools/serve.py` → http://localhost:8000

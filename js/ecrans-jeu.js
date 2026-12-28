@@ -1,13 +1,14 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.8.2";
-import { svgAvatar } from "./avatars.js?v=0.8.2";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.8.2";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.8.2";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.8.2";
-import { SUJET } from "./contenu/articles-possessifs.js?v=0.8.2";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.9.0";
+import { svgAvatar } from "./avatars.js?v=0.9.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.9.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.9.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.9.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.9.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.9.0";
 
-export const SUJETS = [SUJET];
+export const SUJETS = [ARTICLES, ADVERBES];
 
 const DELAI_BONNE_REPONSE = 400; // ms
 
@@ -85,13 +86,17 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   const zone = h("div", { class: "zone-question" });
 
   // Notre clavier remplace celui du téléphone pour « Mot manquant ».
-  let saisieEnCours = null; // { champ, solution, valider, repondu() } de la question affichée
+  let saisieEnCours = null; // { champ, solutions, valider, repondu() } de la question affichée
   const clavier = type.id === "trou" && ecranTactile() ? creerClavier({
     sujet, lecon,
     surLettre: (c) => { if (!saisieEnCours.repondu()) saisieEnCours.champ.value += c; },
     surEffacer: () => { if (!saisieEnCours.repondu()) saisieEnCours.champ.value = saisieEnCours.champ.value.slice(0, -1); },
     surValider: () => saisieEnCours.valider(saisieEnCours.champ.value),
-    lettreAttendue: () => saisieEnCours.solution[saisieEnCours.champ.value.length],
+    lettreAttendue: () => {
+      const { champ, solutions } = saisieEnCours;
+      // Entre plusieurs réponses acceptées, on suit celle que le joueur est en train de taper.
+      return (solutions.find((s) => s.startsWith(champ.value)) ?? solutions[0])[champ.value.length];
+    },
   }) : null;
 
   const quitter = () => {
@@ -129,10 +134,10 @@ export function ecranPartie(ctx, sujet, lecon, type) {
 
     const valider = (tape, bouton) => {
       if (repondu) return;
-      const solution = type.id === "complet" ? item.complet : item.reponse;
+      const solutions = type.id === "complet" ? [item.complet] : item.reponses;
       if (!tape.trim()) return;
       repondu = true;
-      const ok = estJuste(tape, solution);
+      const ok = solutions.some((s) => estJuste(tape, s));
       if (ok) score++;
       majBandeau();
       zone.querySelectorAll("button.choix, button.valider").forEach((b) => (b.disabled = true));
@@ -145,10 +150,11 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       if (ok) { setTimeout(suivant, DELAI_BONNE_REPONSE); return; }
       reposer(item);
       retour.className = "retour " + (ok ? "juste" : "faux");
-      retour.replaceChildren(
+      retour.replaceChildren(...[
         h("div", { class: "retour-titre" }, ok ? "Bravo !" : "Raté…"),
         h("div", {}, ok ? item.complet : h("span", {}, "La bonne réponse : ", h("b", {}, item.complet))),
-        h("button", { class: "btn large suivant", onclick: suivant }, index + 1 < total ? "Suivant" : "Voir le résultat"));
+        !ok && item.reponses.length > 1 && h("div", { class: "aussi" }, `(ou : ${item.reponses.slice(1).join(", ")})`),
+        h("button", { class: "btn large suivant", onclick: suivant }, index + 1 < total ? "Suivant" : "Voir le résultat")].filter(Boolean));
       if (!champ) retour.querySelector(".suivant").focus();
       if (clavier) retour.scrollIntoView({ block: "nearest" });
     };
@@ -172,7 +178,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       });
       saisie = h("div", { class: "saisie" }, champ,
         !clavier && h("button", { class: "btn valider", onclick: () => valider(champ.value) }, "OK"));
-      saisieEnCours = { champ, solution: normaliser(item.reponse), valider, repondu: () => repondu };
+      saisieEnCours = { champ, solutions: item.reponses.map(normaliser), valider, repondu: () => repondu };
       setTimeout(() => champ.focus(), 0);
     }
 

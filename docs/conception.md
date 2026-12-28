@@ -12,7 +12,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Sens : question en **français**, réponse en **italien**.
 - Chaque sujet choisit ses types de jeu. Le type le plus difficile **du sujet** sert pour la maîtrise. Ex. « Articles et possessifs » : choix avec indice + choix multiple + mot manquant (la réponse complète demanderait l'orthographe des noms, hors objectif).
 - Chaque leçon a un **texte d'aide** (détails et explications sur ses notions), ouvert par une icône **« ? »** placée à côté du nom de la leçon, sur l'écran de choix des leçons. L'aide n'est pas accessible pendant une partie.
-- Sujets détaillés : `docs/sujets/` (premier sujet : `articles-possessifs.md`, 15 leçons).
+- Sujets détaillés : `docs/sujets/` (`articles-possessifs.md`, 15 leçons ; `adverbes.md`, 17 leçons).
 
 ## Partie et progression
 - Une partie = **20 questions**.
@@ -33,6 +33,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Comparaison **sans tenir compte des majuscules** (tout passé en minuscules).
 - Apostrophes `’` `‘` `´` `` ` `` traitées comme `'`.
 - Espaces en trop ignorés (début, fin, espaces multiples).
+- Une question peut avoir **plusieurs réponses acceptées** (synonymes : *adesso / ora*). La première est montrée comme correction, les autres entre parenthèses ; un synonyme n'est jamais un mauvais choix du choix multiple.
 - Les **accents restent comptés** (*è* « est » ≠ *e* « et »).
 
 ## Clavier à l'écran

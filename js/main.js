@@ -1,9 +1,9 @@
-import { VERSION } from "./version.js?v=0.8.2";
-import { h, afficher } from "./ui.js?v=0.8.2";
-import { ecouterConnexion, stockageJoueur, messageErreur, EMULATEUR } from "./firebase.js?v=0.8.2";
-import { ecranAccueil, ecranJoueurs, barreJoueur } from "./ecrans-compte.js?v=0.8.2";
-import { ecranSujets } from "./ecrans-jeu.js?v=0.8.2";
-import { ecranStats } from "./ecrans-stats.js?v=0.8.2";
+import { VERSION } from "./version.js?v=0.9.0";
+import { h, afficher } from "./ui.js?v=0.9.0";
+import { ecouterConnexion, stockageJoueur, messageErreur, EMULATEUR } from "./firebase.js?v=0.9.0";
+import { ecranAccueil, ecranJoueurs, barreJoueur } from "./ecrans-compte.js?v=0.9.0";
+import { ecranSujets } from "./ecrans-jeu.js?v=0.9.0";
+import { ecranStats } from "./ecrans-stats.js?v=0.9.0";
 
 document.getElementById("version").textContent = `v${VERSION}` + (EMULATEUR ? " · émulateur" : "");
 afficher(h("p", { class: "chargement" }, "Chargement…"));
