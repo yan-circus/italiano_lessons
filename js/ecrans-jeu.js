@@ -1,10 +1,11 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.7.0";
-import { svgAvatar } from "./avatars.js?v=0.7.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste } from "./jeu.js?v=0.7.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.7.0";
-import { SUJET } from "./contenu/articles-possessifs.js?v=0.7.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.8.0";
+import { svgAvatar } from "./avatars.js?v=0.8.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.8.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.8.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.8.0";
+import { SUJET } from "./contenu/articles-possessifs.js?v=0.8.0";
 
 export const SUJETS = [SUJET];
 
@@ -83,6 +84,16 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   const barre = h("div", { class: "barre fine" }, h("div"));
   const zone = h("div", { class: "zone-question" });
 
+  // Notre clavier remplace celui du téléphone pour « Mot manquant ».
+  let saisieEnCours = null; // { champ, solution, valider, repondu() } de la question affichée
+  const clavier = type.id === "trou" && ecranTactile() ? creerClavier({
+    sujet, lecon,
+    surLettre: (c) => { if (!saisieEnCours.repondu()) saisieEnCours.champ.value += c; },
+    surEffacer: () => { if (!saisieEnCours.repondu()) saisieEnCours.champ.value = saisieEnCours.champ.value.slice(0, -1); },
+    surValider: () => saisieEnCours.valider(saisieEnCours.champ.value),
+    lettreAttendue: () => saisieEnCours.solution[saisieEnCours.champ.value.length],
+  }) : null;
+
   const quitter = () => {
     if (index === 0 || confirm("Quitter la partie ? Elle ne sera pas comptée.")) ecranLecons(ctx, sujet);
   };
@@ -94,6 +105,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       compteur, points),
     barre,
     zone,
+    clavier,
   );
 
   function majBandeau() {
@@ -138,6 +150,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
         h("div", {}, ok ? item.complet : h("span", {}, "La bonne réponse : ", h("b", {}, item.complet))),
         h("button", { class: "btn large suivant", onclick: suivant }, index + 1 < total ? "Suivant" : "Voir le résultat"));
       if (!champ) retour.querySelector(".suivant").focus();
+      if (clavier) retour.scrollIntoView({ block: "nearest" });
     };
 
     let saisie;
@@ -148,6 +161,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     } else {
       const champ = h("input", {
         type: "text", class: "champ", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
+        inputmode: clavier ? "none" : null, // « none » : le clavier du téléphone ne s'ouvre pas
         enterkeyhint: "done", placeholder: type.id === "trou" ? "le mot manquant" : "la phrase en italien",
         onkeydown: (e) => {
           if (e.key !== "Enter") return;
@@ -157,7 +171,8 @@ export function ecranPartie(ctx, sujet, lecon, type) {
         },
       });
       saisie = h("div", { class: "saisie" }, champ,
-        h("button", { class: "btn valider", onclick: () => valider(champ.value) }, "OK"));
+        !clavier && h("button", { class: "btn valider", onclick: () => valider(champ.value) }, "OK"));
+      saisieEnCours = { champ, solution: normaliser(item.reponse), valider, repondu: () => repondu };
       setTimeout(() => champ.focus(), 0);
     }
 

@@ -75,6 +75,11 @@ export function estJuste(tape, solution) {
   return normaliser(tape) === normaliser(solution);
 }
 
+/** Caractères présents dans les réponses d'une liste d'items (touches actives du clavier). */
+export function lettresUtiles(items) {
+  return new Set(items.flatMap((t) => [...normaliser(lireItem(t).reponse)]));
+}
+
 function melanger(tab, alea = Math.random) {
   const t = [...tab];
   for (let i = t.length - 1; i > 0; i--) {
