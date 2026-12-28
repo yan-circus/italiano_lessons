@@ -211,7 +211,7 @@ button.fermer {
   -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
 }
 .touche.inactive { background: transparent; color: #b9b2c9; box-shadow: none; font-weight: 500; }
-.touche.effacer { background: #cfc7e0; }
+.touche.effacer { font-size: 1rem; background: #cfc7e0; }
 .touche.espace { flex: 1 1 0; font-size: 1rem; }
 .touche.ok { flex: 0 0 30%; background: var(--vert); color: white; }
 .touche.appuyee { background: var(--jaune); color: var(--encre); }

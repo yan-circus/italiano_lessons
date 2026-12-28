@@ -4,7 +4,7 @@
 // le genre pour un mot en l'. Sinon le genre est déduit automatiquement de la réponse.
 // Choix multiple : leurres tirés de `choix`, ou calculés par `leurres(reponse)`.
 
-import { leurresPossessif } from "../jeu.js?v=0.8.1";
+import { leurresPossessif } from "../jeu.js?v=0.8.2";
 
 // ---------- Leurres ----------
 const DEF_SING = ["il", "lo", "l'", "la"];
