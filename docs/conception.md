@@ -58,6 +58,10 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Un **superviseur** crée le compte (seul à avoir un mot de passe) avec au moins un joueur, et peut en ajouter d'autres.
 - Le superviseur est lui-même un joueur.
 - Une fois connecté, on passe d'un joueur à l'autre sans mot de passe.
+- Au lancement, le jeu ouvre directement les **sujets** avec le **dernier joueur utilisé sur cet appareil** (retenu dans le navigateur). « Qui joue ? » n'apparaît que si on ne le connaît pas et qu'il y a plusieurs joueurs.
+- **Menu joueur** en haut à droite (nom + avatar, le nom toujours visible) : changer de joueur, ajouter un joueur, statistiques, se déconnecter. Pas de menu pendant une partie.
+- Un joueur ajouté devient le joueur courant.
+- Se déconnecter demande confirmation : seul le superviseur a le mot de passe pour revenir.
 - Chaque joueur a un **nom** et un **avatar** (petite sélection de monstres ludiques).
 
 ## Statistiques

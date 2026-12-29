@@ -1,11 +1,11 @@
 // Statistiques : tous les joueurs du compte peuvent consulter celles de chacun.
 
-import { h, brut, afficher, etoiles } from "./ui.js?v=0.14.0";
-import { svgAvatar } from "./avatars.js?v=0.14.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.14.0";
-import { etatLecon, estReussie } from "./progression.js?v=0.14.0";
-import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.14.0";
-import { SUJETS } from "./ecrans-jeu.js?v=0.14.0";
+import { h, brut, afficher, etoiles } from "./ui.js?v=0.15.0";
+import { svgAvatar } from "./avatars.js?v=0.15.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.15.0";
+import { etatLecon, estReussie } from "./progression.js?v=0.15.0";
+import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.15.0";
+import { SUJETS } from "./ecrans-jeu.js?v=0.15.0";
 
 const DERNIERES = 20; // nombre de parties montrées sur le graphique
 

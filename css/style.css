@@ -286,8 +286,35 @@ button.carte.joueur {
 .badge-sup { font-size: 0.75rem; background: #efe9fb; color: var(--violet); border-radius: 8px; padding: 0 8px; }
 .joueur.ajouter { border: 3px dashed #d8d3e6; box-shadow: none; background: transparent; justify-content: center; }
 .joueur.ajouter .plus { font-size: 2.6rem; color: var(--gris); line-height: 1; }
-.barre-joueur { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.barre-joueur .joueur-nom { flex: 1; }
+.barre-joueur { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.marque { flex: none; font-weight: 800; font-size: 1.15rem; }
+.marque span:nth-child(1) { color: var(--vert); }
+.marque span:nth-child(2) { color: var(--rouge); }
+.bloc-joueur { position: relative; min-width: 0; }
+.bouton-joueur {
+  font: inherit; color: inherit; display: flex; align-items: center; gap: 6px; max-width: 100%; cursor: pointer;
+  padding: 3px 10px 3px 14px; border: none; border-radius: 26px; background: white; box-shadow: var(--ombre);
+}
+.bouton-joueur .joueur-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bouton-joueur .avatar { flex: none; }
+.fleche { color: var(--gris); }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 15; width: max-content; min-width: 210px; max-width: 80vw;
+  padding: 8px; border-radius: var(--rayon); background: white; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.menu-joueurs { max-height: 45vh; overflow-y: auto; }
+.menu hr { border: none; border-top: 2px solid #eee8f5; margin: 6px 0; }
+.menu-entree {
+  font: inherit; font-weight: 700; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 5px 10px; border: none; border-radius: 12px; background: none; cursor: pointer;
+}
+.menu-entree:hover, .menu-entree:focus-visible { background: #f6f2fc; }
+.menu-entree.actuel { background: #dff5e8; }
+.menu-entree.discret { color: var(--gris); font-weight: 500; }
+.menu-entree .avatar { flex: none; }
+.menu-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-icone { width: 32px; text-align: center; font-size: 1.2rem; }
+.coche { color: var(--vert-fonce); font-weight: 800; }
 
 /* ===== Statistiques ===== */
 .choix-joueur-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
