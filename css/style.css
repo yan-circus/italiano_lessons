@@ -124,10 +124,14 @@ button.carte { display: block; width: 100%; text-align: left; font: inherit; col
 .barre > div { height: 100%; background: var(--vert); border-radius: 6px; transition: width 0.3s; }
 .barre.fine { height: 8px; margin: 4px 0 12px; }
 .retour { margin: 4px 0; }
+.barre-retour { position: sticky; top: 0; z-index: 5; background: var(--fond); margin: 0 -16px; padding: 4px 16px; }
 h3.bloc { color: var(--violet); font-size: 1.1rem; margin-top: 20px; }
 
 .lecon { padding: 12px 14px; }
 .lecon.maitrisee { outline: 3px solid var(--jaune); }
+/* Dernière leçon jouée : contour violet, autour du contour jaune si elle est maîtrisée. */
+.lecon.derniere { box-shadow: 0 0 0 3px var(--violet); }
+.lecon.maitrisee.derniere { box-shadow: 0 0 0 6px var(--violet); }
 .lecon.a-venir { opacity: 0.6; }
 .lecon-tete { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .lecon-tete .num {

@@ -1,12 +1,12 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.9.0";
-import { svgAvatar } from "./avatars.js?v=0.9.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.9.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.9.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.9.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.9.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.9.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.10.0";
+import { svgAvatar } from "./avatars.js?v=0.10.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.10.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.10.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.10.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.10.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.10.0";
 
 export const SUJETS = [ARTICLES, ADVERBES];
 
@@ -36,7 +36,14 @@ export function ecranSujets(ctx) {
 }
 
 // ---------- Liste des leçons d'un sujet ----------
+/** Dernière leçon ouverte depuis le lancement, sinon celle de la dernière partie enregistrée. */
+function derniereLecon(ctx, sujet) {
+  return ctx.dernieres?.[sujet.id]
+    ?? ctx.parties.filter((p) => sujet.lecons.some((l) => l.id === p.lecon)).at(-1)?.lecon;
+}
+
 export function ecranLecons(ctx, sujet) {
+  const derniere = derniereLecon(ctx, sujet);
   const blocs = [];
   for (const [i, l] of sujet.lecons.entries()) {
     if (!blocs.length || blocs.at(-1).nom !== l.bloc) blocs.push({ nom: l.bloc, lecons: [] });
@@ -44,19 +51,21 @@ export function ecranLecons(ctx, sujet) {
   }
   afficher(
     ctx.entete?.(),
-    h("button", { class: "lien retour", onclick: () => ecranSujets(ctx) }, "← Sujets"),
+    h("div", { class: "barre-retour" },
+      h("button", { class: "lien", onclick: () => ecranSujets(ctx) }, "← Sujets")),
     h("h2", {}, sujet.titre),
     ...blocs.map((b) => h("section", {},
       h("h3", { class: "bloc" }, b.nom),
-      ...b.lecons.map(({ l, num }) => carteLecon(ctx, sujet, l, num)))),
+      ...b.lecons.map(({ l, num }) => carteLecon(ctx, sujet, l, num, l.id === derniere)))),
   );
+  document.querySelector(".lecon.derniere")?.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
-function carteLecon(ctx, sujet, lecon, num) {
+function carteLecon(ctx, sujet, lecon, num, derniere) {
   const types = typesDuSujet(sujet);
   const e = etatLecon(ctx.parties, lecon.id, types);
   const dispo = lecon.items.length > 0;
-  return h("div", { class: "carte lecon" + (e.maitrisee ? " maitrisee" : "") + (dispo ? "" : " a-venir") },
+  return h("div", { class: "carte lecon" + (e.maitrisee ? " maitrisee" : "") + (derniere ? " derniere" : "") + (dispo ? "" : " a-venir") },
     h("div", { class: "lecon-tete" },
       h("span", { class: "num" }, num),
       h("span", { class: "lecon-titre" }, lecon.titre),
@@ -75,6 +84,7 @@ function carteLecon(ctx, sujet, lecon, num) {
 
 // ---------- Partie ----------
 export function ecranPartie(ctx, sujet, lecon, type) {
+  (ctx.dernieres ??= {})[sujet.id] = lecon.id; // même si la partie est quittée avant la fin
   const questions = tirerQuestions(lecon);
   const total = Math.min(QUESTIONS_PAR_PARTIE, questions.length);
   let index = 0;

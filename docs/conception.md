@@ -27,6 +27,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Maîtriser un type plus difficile valide les types plus faciles de la même leçon.
 - Le joueur peut commencer par n'importe quel type.
 - Toutes les leçons sont ouvertes dès le départ (pour le moment).
+- La liste des leçons s'ouvre sur la **dernière leçon jouée** du sujet (entourée en violet), pour ne pas devoir défiler ; « ← Sujets » reste visible en haut. Une partie quittée compte aussi, mais seulement jusqu'à la fermeture du jeu.
 - Un **sujet** est maîtrisé quand toutes ses leçons sont maîtrisées dans le type le plus difficile.
 
 ## Vérification des réponses tapées
