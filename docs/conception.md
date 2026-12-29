@@ -25,6 +25,10 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Pendant la partie : bandeau en haut avec l'avatar et le nom du joueur, le décompte (14/20) et le score.
 - Un type de jeu est **maîtrisé** sur une leçon après **3 parties réussies** (consécutives ou non).
 - Maîtriser un type plus difficile valide les types plus faciles de la même leçon.
+- Maîtriser une **révision** valide les leçons qu'elle couvre, dans le même type de jeu (et les plus faciles). Affiché « ✓ par révision », avec les étoiles réellement gagnées.
+  - Articles : 5 → 1 à 4, 9 → 6 à 8. Adverbes : 7 → 1 à 6. Présent : 5 → 2 à 4. Révision générale → toutes les leçons simples du sujet.
+  - Une révision n'est **jamais validée par une autre** : elle a ses propres difficultés (genres différents mélangés au reste). Ne pas rééquilibrer ses questions.
+  - Dans le contenu : champ `revise` (liste d'ids, ou `"tout"`).
 - Le joueur peut commencer par n'importe quel type.
 - Toutes les leçons sont ouvertes dès le départ (pour le moment).
 - La liste des leçons s'ouvre sur la **dernière leçon jouée** du sujet (entourée en violet), pour ne pas devoir défiler ; « ← Sujets » reste visible en haut. Une partie quittée compte aussi, mais seulement jusqu'à la fermeture du jeu.

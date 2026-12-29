@@ -4,7 +4,7 @@
 // le genre pour un mot en l'. Sinon le genre est déduit automatiquement de la réponse.
 // Choix multiple : leurres tirés de `choix`, ou calculés par `leurres(reponse)`.
 
-import { leurresPossessif } from "../jeu.js?v=0.13.0";
+import { leurresPossessif } from "../jeu.js?v=0.14.0";
 
 // ---------- Leurres ----------
 const DEF_SING = ["il", "lo", "l'", "la"];
@@ -223,6 +223,7 @@ const L_GENRE = {
 
 const L4 = {
   id: "ap-04",
+  revise: ["ap-01", "ap-02", "ap-03", "ap-genre"],
   titre: "Révision des articles définis",
   bloc: "Articles définis",
   leurres: leurresAuto,
@@ -339,6 +340,7 @@ const L7 = {
 
 const L8 = {
   id: "ap-08",
+  revise: ["ap-05", "ap-06", "ap-07"],
   titre: "Révision des articles indéfinis",
   bloc: "Articles indéfinis",
   leurres: leurresAuto,
@@ -539,6 +541,7 @@ const L13 = {
 
 const L14 = {
   id: "ap-14",
+  revise: "tout",
   titre: "Révision générale",
   bloc: "Fin du sujet",
   leurres: leurresAuto,

@@ -268,6 +268,7 @@ const L4 = {
 
 const L5 = {
   id: "pi-05",
+  revise: ["pi-02", "pi-03", "pi-04"],
   titre: "Révision : -ARE, -ERE, -IRE",
   bloc: "Verbes réguliers",
   aide: `
@@ -584,6 +585,7 @@ const L11 = {
 // ---------- Révision ----------
 const L12 = {
   id: "pi-12",
+  revise: "tout",
   titre: "Révision générale",
   bloc: "Révision",
   aide: `

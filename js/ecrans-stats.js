@@ -1,11 +1,11 @@
 // Statistiques : tous les joueurs du compte peuvent consulter celles de chacun.
 
-import { h, brut, afficher, etoiles } from "./ui.js?v=0.13.0";
-import { svgAvatar } from "./avatars.js?v=0.13.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.13.0";
-import { etatLecon, estReussie } from "./progression.js?v=0.13.0";
-import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.13.0";
-import { SUJETS } from "./ecrans-jeu.js?v=0.13.0";
+import { h, brut, afficher, etoiles } from "./ui.js?v=0.14.0";
+import { svgAvatar } from "./avatars.js?v=0.14.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE } from "./jeu.js?v=0.14.0";
+import { etatLecon, estReussie } from "./progression.js?v=0.14.0";
+import { listerJoueurs, stockageJoueur, messageErreur } from "./firebase.js?v=0.14.0";
+import { SUJETS } from "./ecrans-jeu.js?v=0.14.0";
 
 const DERNIERES = 20; // nombre de parties montrées sur le graphique
 
@@ -23,7 +23,7 @@ export async function ecranStats(ctxStats) {
 
   const reussies = parties.filter(estReussie).length;
   const lecons = SUJETS.flatMap((s) => s.lecons.map((l, i) => ({ sujet: s, lecon: l, num: i + 1 })));
-  const maitrisees = lecons.filter(({ sujet, lecon }) => etatLecon(parties, lecon.id, typesDuSujet(sujet)).maitrisee).length;
+  const maitrisees = lecons.filter(({ sujet, lecon }) => etatLecon(parties, lecon, sujet).maitrisee).length;
   const jouees = lecons.filter(({ sujet, lecon }) =>
     parties.some((p) => p.lecon === lecon.id && typesDuSujet(sujet).some((t) => t.id === p.type)));
 
@@ -56,7 +56,7 @@ function tuile(valeur, label) {
 function carteStatsLecon(parties, sujet, lecon, num) {
   const TYPES = typesDuSujet(sujet);
   const dela = parties.filter((p) => p.lecon === lecon.id && TYPES.some((t) => t.id === p.type));
-  const etat = etatLecon(parties, lecon.id, TYPES);
+  const etat = etatLecon(parties, lecon, sujet);
   // Type montré par défaut : le dernier joué.
   let typeChoisi = dela.at(-1).type;
   const zoneGraphe = h("div");
@@ -68,7 +68,7 @@ function carteStatsLecon(parties, sujet, lecon, num) {
       const pt = dela.filter((p) => p.type === t.id);
       const meilleur = pt.reduce((m, p) => Math.max(m, p.score), 0);
       return h("tr", {},
-        h("td", {}, t.nom, etat.types[i].maitrise ? " ✓" : ""),
+        h("td", {}, t.nom, etat.types[i].parRevision ? " ✓ (par révision)" : etat.types[i].maitrise ? " ✓" : ""),
         h("td", {}, pt.length),
         h("td", {}, pt.filter(estReussie).length),
         h("td", {}, pt.length ? `${meilleur}/${QUESTIONS_PAR_PARTIE}` : "–"));

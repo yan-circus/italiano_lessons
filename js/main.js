@@ -1,10 +1,10 @@
-import { VERSION } from "./version.js?v=0.13.0";
-import { h, afficher } from "./ui.js?v=0.13.0";
-import { initAnimations } from "./animations.js?v=0.13.0";
-import { ecouterConnexion, stockageJoueur, messageErreur, EMULATEUR } from "./firebase.js?v=0.13.0";
-import { ecranAccueil, ecranJoueurs, barreJoueur } from "./ecrans-compte.js?v=0.13.0";
-import { ecranSujets } from "./ecrans-jeu.js?v=0.13.0";
-import { ecranStats } from "./ecrans-stats.js?v=0.13.0";
+import { VERSION } from "./version.js?v=0.14.0";
+import { h, afficher } from "./ui.js?v=0.14.0";
+import { initAnimations } from "./animations.js?v=0.14.0";
+import { ecouterConnexion, stockageJoueur, messageErreur, EMULATEUR } from "./firebase.js?v=0.14.0";
+import { ecranAccueil, ecranJoueurs, barreJoueur } from "./ecrans-compte.js?v=0.14.0";
+import { ecranSujets } from "./ecrans-jeu.js?v=0.14.0";
+import { ecranStats } from "./ecrans-stats.js?v=0.14.0";
 
 document.getElementById("version").textContent = `v${VERSION}` + (EMULATEUR ? " · émulateur" : "");
 initAnimations();

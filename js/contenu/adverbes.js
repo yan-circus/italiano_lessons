@@ -301,6 +301,7 @@ const L6 = {
 
 const L7 = {
   id: "av-07",
+  revise: ["av-01", "av-02", "av-03", "av-04", "av-05", "av-06"],
   titre: "Révision : temps, fréquence, lieu",
   bloc: "Lieu",
   leurres: leurresAuto,
@@ -700,6 +701,7 @@ const L16 = {
 
 const L17 = {
   id: "av-17",
+  revise: "tout",
   titre: "Révision générale",
   bloc: "Expressions",
   leurres: leurresAuto,

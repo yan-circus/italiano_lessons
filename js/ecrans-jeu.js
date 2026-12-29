@@ -1,14 +1,14 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.13.0";
-import { entree, bravo, rate, flamme, defiler, confettis } from "./animations.js?v=0.13.0";
-import { svgAvatar } from "./avatars.js?v=0.13.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.13.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.13.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.13.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.13.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.13.0";
-import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.13.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.14.0";
+import { entree, bravo, rate, flamme, defiler, confettis } from "./animations.js?v=0.14.0";
+import { svgAvatar } from "./avatars.js?v=0.14.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.14.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.14.0";
+import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.14.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.14.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.14.0";
+import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.14.0";
 
 export const SUJETS = [ARTICLES, ADVERBES, PRESENT];
 
@@ -65,22 +65,32 @@ export function ecranLecons(ctx, sujet) {
   entree(".carte.lecon");
 }
 
+/** Leçons validées par une révision, en toutes lettres : « les leçons 1 à 4 ». "" si ce n'est pas une révision. */
+function texteCouvertes(lecon, sujet) {
+  const nums = leconsCouvertes(lecon, sujet).map((l) => sujet.lecons.indexOf(l) + 1);
+  if (!nums.length) return "";
+  if (lecon.revise === "tout") return "toutes les leçons du sujet, sauf les autres révisions";
+  return `les leçons ${nums[0]} à ${nums.at(-1)}`;
+}
+
 function carteLecon(ctx, sujet, lecon, num, derniere) {
   const types = typesDuSujet(sujet);
-  const e = etatLecon(ctx.parties, lecon.id, types);
+  const e = etatLecon(ctx.parties, lecon, sujet);
+  const couvertes = texteCouvertes(lecon, sujet);
   const dispo = lecon.items.length > 0;
   return h("div", { class: "carte lecon" + (e.maitrisee ? " maitrisee" : "") + (derniere ? " derniere" : "") + (dispo ? "" : " a-venir") },
     h("div", { class: "lecon-tete" },
       h("span", { class: "num" }, num),
       h("span", { class: "lecon-titre" }, lecon.titre),
-      h("button", { class: "aide", "aria-label": "Aide", onclick: () => modale(lecon.titre, h("div", { html: lecon.aide })) }, "?")),
+      h("button", { class: "aide", "aria-label": "Aide", onclick: () => modale(lecon.titre, h("div", { html: lecon.aide }, couvertes &&
+        h("p", { class: "attention" }, `✓ Maîtriser cette révision valide aussi ${couvertes}, dans le même type de jeu.`))) }, "?")),
     dispo
       ? h("div", { class: `types n${types.length}` }, ...types.map((t, i) => {
           const et = e.types[i];
           return h("button", { class: `type type-${t.id}` + (et.maitrise ? " ok" : ""), onclick: () => ecranPartie(ctx, sujet, lecon, t) },
             h("span", { class: "type-nom" }, t.nom),
             h("span", { class: "type-etat" },
-              et.maitrise ? "✓ maîtrisé" : `${et.reussites}/${REUSSITES_POUR_MAITRISE}`),
+              et.parRevision ? "✓ par révision" : et.maitrise ? "✓ maîtrisé" : `${et.reussites}/${REUSSITES_POUR_MAITRISE}`),
             dessinEtoiles(et.etoiles));
         }))
       : h("div", { class: "sujet-desc" }, "Bientôt disponible"));
@@ -241,9 +251,9 @@ export function ecranPartie(ctx, sujet, lecon, type) {
 function ecranResultat(ctx, sujet, lecon, type, partie) {
   const n = etoiles(partie.score);
   const reussie = estReussie(partie);
-  const e = etatLecon(ctx.parties, lecon.id, typesDuSujet(sujet)).types.find((t) => t.type === type.id);
+  const e = etatLecon(ctx.parties, lecon, sujet).types.find((t) => t.type === type.id);
   // « partie » est la dernière de la liste : sans elle, on sait si la maîtrise vient d'être obtenue.
-  const avant = etatLecon(ctx.parties.filter((p) => p !== partie), lecon.id, typesDuSujet(sujet)).types.find((t) => t.type === type.id);
+  const avant = etatLecon(ctx.parties.filter((p) => p !== partie), lecon, sujet).types.find((t) => t.type === type.id);
   const gros = h("div", { class: "gros-score" }, `${partie.score}/${partie.total}`);
   let message;
   if (e.maitrise) message = `Tu maîtrises « ${type.nom} » sur cette leçon !`;
@@ -257,6 +267,7 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
       gros,
       e.maitrise && !avant.maitrise && h("div", { class: "tampon" }, "Maîtrisé !"),
       h("p", {}, message),
+      e.maitrise && lecon.revise && h("p", {}, `Cela valide aussi ${texteCouvertes(lecon, sujet)}.`),
       h("button", { class: "btn large", onclick: () => ecranPartie(ctx, sujet, lecon, type) }, "Rejouer"),
       h("button", { class: "btn secondaire large", onclick: () => ecranLecons(ctx, sujet) }, "Retour aux leçons")),
   );
