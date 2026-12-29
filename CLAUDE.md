@@ -19,6 +19,7 @@ Jeu pédagogique pour apprendre la **grammaire italienne** à des joueurs **fran
 - HTML/CSS/JS sans framework ni build, modules ES. SDK Firebase 13.5.1 depuis le CDN gstatic.
 - `js/jeu.js` : moteur (items, tirage, vérification, leurres), sans DOM → testable avec node.
 - `js/clavier.js` : clavier à l'écran (tactile), touches actives déduites des réponses de la leçon.
+- `js/animations.js` : animations, chacune activable ou non dans `ANIMATIONS`.
 - `js/progression.js` : maîtrise calculée à partir de la liste des parties.
 - `js/firebase.js` : Auth + Firestore (`comptes/{uid}/joueurs/{id}/parties/{id}`).
 - `js/ecrans-*.js` : écrans (compte, jeu, stats). `js/avatars.js` : monstres SVG.

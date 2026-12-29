@@ -21,25 +21,25 @@ const MONSTRES = [
 ];
 
 function oeil(x, y, r) {
-  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#2d2a40" stroke-width="2.5"/>
+  return `<g class="oeil"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#2d2a40" stroke-width="2.5"/>
     <circle cx="${x + r * 0.2}" cy="${y + r * 0.15}" r="${r * 0.48}" fill="#2d2a40"/>
-    <circle cx="${x + r * 0.38}" cy="${y - r * 0.12}" r="${r * 0.17}" fill="#fff"/>`;
+    <circle cx="${x + r * 0.38}" cy="${y - r * 0.12}" r="${r * 0.17}" fill="#fff"/></g>`;
 }
 
 function dessinTete(type, c) {
   const trait = `stroke="#2d2a40" stroke-width="2.5"`;
   switch (type) {
     case "antennes":
-      return `<path d="M38 20 Q30 6 24 4" fill="none" ${trait} stroke-linecap="round"/>
-        <path d="M62 20 Q70 6 76 4" fill="none" ${trait} stroke-linecap="round"/>
-        <circle cx="24" cy="5" r="5" fill="#ffc93c" ${trait}/>
-        <circle cx="76" cy="5" r="5" fill="#ffc93c" ${trait}/>`;
+      return `<g class="remue gauche"><path d="M38 20 Q30 6 24 4" fill="none" ${trait} stroke-linecap="round"/>
+        <circle cx="24" cy="5" r="5" fill="#ffc93c" ${trait}/></g>
+        <g class="remue droite"><path d="M62 20 Q70 6 76 4" fill="none" ${trait} stroke-linecap="round"/>
+        <circle cx="76" cy="5" r="5" fill="#ffc93c" ${trait}/></g>`;
     case "cornes":
       return `<path d="M30 24 L24 4 L42 18 Z" fill="#fff4d6" ${trait} stroke-linejoin="round"/>
         <path d="M70 24 L76 4 L58 18 Z" fill="#fff4d6" ${trait} stroke-linejoin="round"/>`;
     case "oreilles":
-      return `<ellipse cx="20" cy="30" rx="10" ry="14" fill="${c}" ${trait}/>
-        <ellipse cx="80" cy="30" rx="10" ry="14" fill="${c}" ${trait}/>`;
+      return `<ellipse class="remue gauche" cx="20" cy="30" rx="10" ry="14" fill="${c}" ${trait}/>
+        <ellipse class="remue droite" cx="80" cy="30" rx="10" ry="14" fill="${c}" ${trait}/>`;
     default:
       return "";
   }
@@ -73,14 +73,15 @@ export function svgAvatar(id, taille = 64) {
   const taches = m.taches
     ? `<circle cx="26" cy="74" r="4" fill="#fff" opacity="0.35"/><circle cx="74" cy="78" r="5" fill="#fff" opacity="0.35"/><circle cx="68" cy="24" r="3" fill="#fff" opacity="0.35"/>`
     : "";
-  return `<svg class="avatar" viewBox="0 0 100 100" width="${taille}" height="${taille}" role="img" aria-label="${m.nom}">
+  return `<svg class="avatar" viewBox="0 0 100 100" width="${taille}" height="${taille}" style="--decalage:-${MONSTRES.indexOf(m) * 0.7}s" role="img" aria-label="${m.nom}">
     ${dessinTete(m.tete, m.couleur)}
     <path d="${CORPS[m.corps]}" fill="${m.couleur}" stroke="#2d2a40" stroke-width="2.5"/>
     ${taches}
     <ellipse cx="30" cy="60" rx="6" ry="3.5" fill="#ff8aa6" opacity="0.6"/>
     <ellipse cx="70" cy="60" rx="6" ry="3.5" fill="#ff8aa6" opacity="0.6"/>
     ${dessinYeux(m.yeux)}
-    ${dessinBouche(m.bouche)}
+    <g class="bouche">${dessinBouche(m.bouche)}</g>
+    <path class="moue" d="M38 76 Q50 64 62 76" fill="none" stroke="#2d2a40" stroke-width="2.5" stroke-linecap="round"/>
   </svg>`;
 }
 

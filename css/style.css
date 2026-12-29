@@ -32,10 +32,11 @@ body {
 
 /* Cercles du fond : ils se promènent lentement, et s'arrêtent pendant une partie. */
 .fond { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.fond i { position: absolute; border-radius: 50%; animation: 16s ease-in-out infinite alternate; }
-.fond i:nth-child(1) { width: 120px; height: 120px; left: calc(10% - 60px); top: calc(10% - 60px); background: #ffe7b3; animation-name: balade-1; }
-.fond i:nth-child(2) { width: 180px; height: 180px; left: calc(90% - 90px); top: calc(30% - 90px); background: #d9f4e4; animation-name: balade-2; animation-duration: 21s; }
-.fond i:nth-child(3) { width: 160px; height: 160px; left: calc(20% - 80px); top: calc(90% - 80px); background: #fde0e0; animation-name: balade-3; animation-duration: 18s; }
+.fond b { display: block; height: 100%; border-radius: 50%; background: currentColor; }
+.fond i { position: absolute; animation: 16s ease-in-out infinite alternate; }
+.fond i:nth-child(1) { width: 120px; height: 120px; left: calc(10% - 60px); top: calc(10% - 60px); color: #ffe7b3; animation-name: balade-1; }
+.fond i:nth-child(2) { width: 180px; height: 180px; left: calc(90% - 90px); top: calc(30% - 90px); color: #d9f4e4; animation-name: balade-2; animation-duration: 21s; }
+.fond i:nth-child(3) { width: 160px; height: 160px; left: calc(20% - 80px); top: calc(90% - 80px); color: #fde0e0; animation-name: balade-3; animation-duration: 18s; }
 body:has(.bandeau) .fond i { animation-play-state: paused; }
 @keyframes balade-1 {
   35% { transform: translate(35vw, 8vh) scale(1.15); }
@@ -52,8 +53,7 @@ body:has(.bandeau) .fond i { animation-play-state: paused; }
   65% { transform: translate(60vw, -5vh) scale(0.85); }
   100% { transform: translate(50vw, -40vh) scale(1.15); }
 }
-/* Joueurs qui ont demandé moins d'animations dans les réglages de leur appareil. */
-@media (prefers-reduced-motion: reduce) { .fond i { animation: none; } }
+html:not(.anim-cercles) .fond i { animation: none; }
 
 #app {
   flex: 1;
@@ -185,7 +185,8 @@ button.type.ok { outline: 2px solid var(--vert); }
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
   background: var(--fond); padding: 6px 0;
 }
-.qui-joue { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; max-width: 34%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.qui-joue { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; max-width: 34%; white-space: nowrap; }
+.qui-joue > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .qui-joue .avatar { flex: none; }
 .compteur { flex: 1; text-align: center; font-weight: 800; font-size: 1.3rem; }
 .points { font-weight: 800; font-size: 1.2rem; color: #c48a00; min-width: 52px; text-align: right; }
@@ -309,3 +310,56 @@ button.carte.joueur {
 .onglet:disabled { opacity: 0.4; cursor: default; }
 .graphe { width: 100%; height: auto; display: block; margin-top: 4px; }
 .barre-score:hover path { opacity: 0.75; }
+
+/* ===== Animations (js/animations.js : une classe « anim-… » sur <html> par animation active) ===== */
+.ephemere { position: fixed; z-index: 30; pointer-events: none; }
+.goutte { border-radius: 50%; margin: -8px 0 0 -8px; z-index: 0; }
+.confetti { border-radius: 2px; box-shadow: 0 0 1px rgba(45, 42, 64, 0.35); }
+.plus-un { font-weight: 800; font-size: 1.6rem; color: var(--vert-fonce); text-shadow: 0 0 4px white, 0 0 4px white; }
+
+/* Monstres */
+.avatar { overflow: visible; }
+.avatar .moue, .avatar.triste .bouche { display: none; }
+.avatar.triste .moue { display: inline; }
+.oeil, .remue { transform-box: fill-box; }
+.oeil { transform-origin: center; }
+.remue.gauche { transform-origin: 100% 100%; }
+.remue.droite { transform-origin: 0 100%; }
+.anim-monstres .oeil { animation: cligne 4.5s var(--decalage, 0s) infinite; }
+.anim-monstres .remue { animation: remue 2.6s var(--decalage, 0s) ease-in-out infinite alternate; }
+.anim-monstres .remue.droite { animation-name: remue-droite; }
+@keyframes cligne { 0%, 93%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
+@keyframes remue { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes remue-droite { from { transform: rotate(7deg); } to { transform: rotate(-9deg); } }
+
+/* Partie */
+.flamme { font-weight: 800; color: #e8590c; line-height: 1; white-space: nowrap; }
+.points { display: inline-block; }
+.saute { animation: saute 0.55s ease-out; }
+.gonfle { animation: gonfle 0.45s ease-out; }
+.tremble { animation: tremble 0.4s; }
+@keyframes saute { 0%, 100% { transform: none; } 20% { transform: scale(1.15, 0.8); } 50% { transform: translateY(-9px) scale(1.1) rotate(-10deg); } 80% { transform: scale(1.12, 0.9) rotate(6deg); } }
+@keyframes gonfle { 40% { transform: scale(1.35); } }
+@keyframes tremble { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+/* Fin de partie */
+.grosses-etoiles .etoiles span { display: inline-block; }
+.anim-etoiles .grosses-etoiles .on { animation: etoile-tombe 0.7s both; }
+.anim-etoiles .grosses-etoiles .on:nth-child(2) { animation-delay: 0.3s; }
+.anim-etoiles .grosses-etoiles .on:nth-child(3) { animation-delay: 0.6s; }
+@keyframes etoile-tombe {
+  0% { transform: translateY(-45vh) rotate(-180deg); opacity: 0; }
+  55% { transform: translateY(0) scale(1.25, 0.75); opacity: 1; }
+  75% { transform: translateY(-18px); }
+  100% { transform: none; opacity: 1; }
+}
+.tampon {
+  justify-self: center; padding: 2px 18px; border: 4px double #c48a00; border-radius: 12px; background: #fff4d6;
+  color: #c48a00; font-weight: 800; font-size: 1.7rem; text-transform: uppercase; transform: rotate(-7deg);
+}
+.anim-tampon .tampon { animation: tampon 0.45s 1.2s ease-in both; }
+@keyframes tampon {
+  0% { transform: rotate(12deg) scale(3.5); opacity: 0; }
+  70% { transform: rotate(-7deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-7deg) scale(1); opacity: 1; }
+}

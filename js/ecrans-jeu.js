@@ -1,13 +1,14 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.12.0";
-import { svgAvatar } from "./avatars.js?v=0.12.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.12.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.12.0";
-import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.12.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.12.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.12.0";
-import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.12.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.13.0";
+import { entree, bravo, rate, flamme, defiler, confettis } from "./animations.js?v=0.13.0";
+import { svgAvatar } from "./avatars.js?v=0.13.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.13.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.13.0";
+import { etatLecon, etatSujet, estReussie } from "./progression.js?v=0.13.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.13.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.13.0";
+import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.13.0";
 
 export const SUJETS = [ARTICLES, ADVERBES, PRESENT];
 
@@ -34,6 +35,7 @@ export function ecranSujets(ctx) {
         h("div", { class: "sujet-desc" }, `${e.maitrisees} / ${e.total} leçons maîtrisées`));
     }),
   );
+  entree(".carte.sujet");
 }
 
 // ---------- Liste des leçons d'un sujet ----------
@@ -60,6 +62,7 @@ export function ecranLecons(ctx, sujet) {
       ...b.lecons.map(({ l, num }) => carteLecon(ctx, sujet, l, num, l.id === derniere)))),
   );
   document.querySelector(".lecon.derniere")?.scrollIntoView({ block: "center", behavior: "instant" });
+  entree(".carte.lecon");
 }
 
 function carteLecon(ctx, sujet, lecon, num, derniere) {
@@ -90,7 +93,10 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   const total = Math.min(QUESTIONS_PAR_PARTIE, questions.length);
   let index = 0;
   let score = 0;
+  let serie = 0; // bonnes réponses de suite
 
+  const monstre = ctx.joueur && brut(svgAvatar(ctx.joueur.avatar, 34));
+  const feu = h("span", { class: "flamme", hidden: true });
   const compteur = h("span", { class: "compteur" });
   const points = h("span", { class: "points" });
   const barre = h("div", { class: "barre fine" }, h("div"));
@@ -117,8 +123,8 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   afficher(
     h("div", { class: "bandeau" },
       h("button", { class: "fermer", "aria-label": "Quitter", onclick: quitter }, "✕"),
-      ctx.joueur && h("span", { class: "qui-joue" }, brut(svgAvatar(ctx.joueur.avatar, 34)), h("span", {}, ctx.joueur.nom)),
-      compteur, points),
+      ctx.joueur && h("span", { class: "qui-joue" }, monstre, h("span", {}, ctx.joueur.nom)),
+      compteur, feu, points),
     barre,
     zone,
     clavier,
@@ -131,6 +137,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   }
 
   function question() {
+    monstre?.classList.remove("triste");
     majBandeau();
     const item = questions[index];
     const consigne = type.id === "complet" ? "Traduis en italien :" : "Complète :";
@@ -150,6 +157,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       repondu = true;
       const ok = solutions.some((s) => estJuste(tape, s));
       if (ok) score++;
+      serie = ok ? serie + 1 : 0;
       majBandeau();
       zone.querySelectorAll("button.choix, button.valider").forEach((b) => (b.disabled = true));
       // Le champ reste actif (lecture seule) pour garder le clavier mobile ouvert ;
@@ -157,6 +165,9 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       const champ = zone.querySelector("input");
       if (champ) { champ.readOnly = true; champ.classList.add(ok ? "juste" : "faux"); }
       if (bouton) bouton.classList.add(ok ? "juste" : "faux");
+      flamme(feu, serie);
+      if (ok) bravo(monstre, bouton ?? champ, points);
+      else rate(monstre, bouton ?? champ);
       // Bonne réponse : bref flash vert puis question suivante, sans clic.
       if (ok) { setTimeout(suivant, DELAI_BONNE_REPONSE); return; }
       reposer(item);
@@ -231,6 +242,9 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
   const n = etoiles(partie.score);
   const reussie = estReussie(partie);
   const e = etatLecon(ctx.parties, lecon.id, typesDuSujet(sujet)).types.find((t) => t.type === type.id);
+  // « partie » est la dernière de la liste : sans elle, on sait si la maîtrise vient d'être obtenue.
+  const avant = etatLecon(ctx.parties.filter((p) => p !== partie), lecon.id, typesDuSujet(sujet)).types.find((t) => t.type === type.id);
+  const gros = h("div", { class: "gros-score" }, `${partie.score}/${partie.total}`);
   let message;
   if (e.maitrise) message = `Tu maîtrises « ${type.nom} » sur cette leçon !`;
   else if (reussie) message = `Leçon réussie : ${e.reussites}/${REUSSITES_POUR_MAITRISE} pour maîtriser « ${type.nom} ».`;
@@ -240,9 +254,12 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
     h("div", { class: "resultat" },
       h("h2", {}, reussie ? "Parfait !" : n ? "Bien joué !" : "Continue !"),
       h("div", { class: "grosses-etoiles" }, dessinEtoiles(n)),
-      h("div", { class: "gros-score" }, `${partie.score}/${partie.total}`),
+      gros,
+      e.maitrise && !avant.maitrise && h("div", { class: "tampon" }, "Maîtrisé !"),
       h("p", {}, message),
       h("button", { class: "btn large", onclick: () => ecranPartie(ctx, sujet, lecon, type) }, "Rejouer"),
       h("button", { class: "btn secondaire large", onclick: () => ecranLecons(ctx, sujet) }, "Retour aux leçons")),
   );
+  defiler(gros, partie.score, partie.total);
+  if (reussie) confettis();
 }

@@ -61,5 +61,11 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Pistes : nombre de parties jouées par leçon, courbe des réussites par leçon et type de jeu. À affiner.
 
 ## Animations
-- Les cercles du fond se promènent lentement sur tous les écrans, mais restent immobiles **pendant une partie** pour ne pas distraire.
-- Aucun mouvement du fond si l'appareil est réglé sur « réduire les animations ».
+- Réglages dans `js/animations.js` : chaque animation se coupe en passant sa ligne à `false`.
+- **Fond** : les cercles se promènent lentement, immobiles **pendant une partie** pour ne pas distraire ; hors partie, ils éclatent quand on les touche.
+- **Monstres** : yeux qui clignent, antennes et oreilles qui bougent.
+- **Listes** : les cartes des sujets et des leçons arrivent l'une après l'autre.
+- **Bonne réponse** : le monstre saute, « +1 » s'envole vers le score. **Mauvaise** : la réponse tremble, le monstre fait la moue.
+- **Série** : flamme à partir de 5 bonnes réponses de suite, elle grandit ; remise à zéro à la première erreur.
+- **Fin de partie** : étoiles qui tombent et score qui défile ; confettis à 20/20 ; tampon « Maîtrisé ! » quand un type de jeu **vient** d'être maîtrisé.
+- Aucune animation ne ralentit le jeu. Si l'appareil demande moins d'animations, celles-ci sont coupées.
