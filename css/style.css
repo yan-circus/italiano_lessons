@@ -25,15 +25,35 @@ html, body {
 body {
   font-family: "Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif;
   color: var(--encre);
-  background:
-    radial-gradient(circle at 10% 10%, #ffe7b3 0 60px, transparent 61px),
-    radial-gradient(circle at 90% 30%, #d9f4e4 0 90px, transparent 91px),
-    radial-gradient(circle at 20% 90%, #fde0e0 0 80px, transparent 81px),
-    var(--fond);
-  background-attachment: fixed;
+  background: var(--fond);
   display: flex;
   flex-direction: column;
 }
+
+/* Cercles du fond : ils se promènent lentement, et s'arrêtent pendant une partie. */
+.fond { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fond i { position: absolute; border-radius: 50%; animation: 16s ease-in-out infinite alternate; }
+.fond i:nth-child(1) { width: 120px; height: 120px; left: calc(10% - 60px); top: calc(10% - 60px); background: #ffe7b3; animation-name: balade-1; }
+.fond i:nth-child(2) { width: 180px; height: 180px; left: calc(90% - 90px); top: calc(30% - 90px); background: #d9f4e4; animation-name: balade-2; animation-duration: 21s; }
+.fond i:nth-child(3) { width: 160px; height: 160px; left: calc(20% - 80px); top: calc(90% - 80px); background: #fde0e0; animation-name: balade-3; animation-duration: 18s; }
+body:has(.bandeau) .fond i { animation-play-state: paused; }
+@keyframes balade-1 {
+  35% { transform: translate(35vw, 8vh) scale(1.15); }
+  70% { transform: translate(55vw, 30vh) scale(0.9); }
+  100% { transform: translate(15vw, 45vh) scale(1.1); }
+}
+@keyframes balade-2 {
+  40% { transform: translate(-35vw, 20vh) scale(0.85); }
+  75% { transform: translate(-60vw, 5vh) scale(1.1); }
+  100% { transform: translate(-45vw, -20vh) scale(0.95); }
+}
+@keyframes balade-3 {
+  30% { transform: translate(25vw, -15vh) scale(1.1); }
+  65% { transform: translate(60vw, -5vh) scale(0.85); }
+  100% { transform: translate(50vw, -40vh) scale(1.15); }
+}
+/* Joueurs qui ont demandé moins d'animations dans les réglages de leur appareil. */
+@media (prefers-reduced-motion: reduce) { .fond i { animation: none; } }
 
 #app {
   flex: 1;

@@ -1,8 +1,8 @@
 // Clavier à l'écran du jeu (écrans tactiles) : AZERTY minuscule à la largeur de l'écran.
 // Les touches inutiles pour la leçon sont grisées et inactives.
 
-import { h } from "./ui.js?v=0.11.0";
-import { lettresUtiles } from "./jeu.js?v=0.11.0";
+import { h } from "./ui.js?v=0.12.0";
+import { lettresUtiles } from "./jeu.js?v=0.12.0";
 
 /** Agrandissement invisible de la touche attendue (+25 %, soit 12,5 % de chaque côté). */
 const AGRANDISSEMENT = 0.25;

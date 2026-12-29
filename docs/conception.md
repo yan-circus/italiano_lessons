@@ -59,3 +59,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 ## Statistiques
 - Accessibles à tous les joueurs du compte.
 - Pistes : nombre de parties jouées par leçon, courbe des réussites par leçon et type de jeu. À affiner.
+
+## Animations
+- Les cercles du fond se promènent lentement sur tous les écrans, mais restent immobiles **pendant une partie** pour ne pas distraire.
+- Aucun mouvement du fond si l'appareil est réglé sur « réduire les animations ».
