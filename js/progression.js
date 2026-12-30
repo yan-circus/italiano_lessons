@@ -1,8 +1,8 @@
 // Calcul de la progression d'un joueur à partir de la liste de ses parties.
 // Une partie : { lecon, type, score, total, date }
 
-import { QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, typesDuSujet } from "./jeu.js?v=0.17.0";
-import { etoiles } from "./ui.js?v=0.17.0";
+import { QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, typesDuSujet } from "./jeu.js?v=0.18.0";
+import { etoiles } from "./ui.js?v=0.18.0";
 
 export const estReussie = (p) => p.score >= (p.total || QUESTIONS_PAR_PARTIE);
 

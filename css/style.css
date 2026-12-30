@@ -16,6 +16,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -227,7 +228,7 @@ button.fermer {
   display: grid; gap: 5px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   background: #e6e0f1; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-#app:has(.clavier) { padding-bottom: 205px; }
+#app:has(.clavier:not([hidden])) { padding-bottom: 205px; }
 .zone-question .retour { scroll-margin-bottom: 215px; }
 .rangee { display: flex; justify-content: center; gap: 4px; width: 100%; max-width: 560px; margin: 0 auto; }
 .touche {
@@ -408,3 +409,56 @@ button.carte.joueur {
   70% { transform: rotate(-7deg) scale(0.9); opacity: 1; }
   100% { transform: rotate(-7deg) scale(1); opacity: 1; }
 }
+
+/* ===== Décors (js/decors.js) ===== */
+.fond.avec-decor i { display: none; }
+.decor { position: absolute; inset: 0; width: 100%; height: 100%; }
+.decor .derive { animation: derive 14s ease-in-out infinite alternate; }
+.decor .rayonne { transform-box: fill-box; transform-origin: center; animation: rayonne 4s ease-in-out infinite alternate; }
+.decor .scintille { animation: scintille 3s ease-in-out infinite alternate; }
+.decor .fume { animation: fume 6s ease-in-out infinite alternate; }
+body:has(.bandeau) .decor * { animation-play-state: paused; }
+html:not(.anim-cercles) .decor * { animation: none; }
+@keyframes derive { from { transform: translateX(-35px); } to { transform: translateX(45px); } }
+@keyframes rayonne { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes scintille { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes fume { from { transform: translate(-6px, 6px); } to { transform: translate(12px, -14px); } }
+
+/* ===== Boutique, album, cadeaux, aides ===== */
+.raccourcis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.prix { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.btn.achat, .btn.aide-payante { background: var(--jaune); color: #5c3d00; box-shadow: 0 4px 0 #c48a00; }
+.aides { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 0; }
+.aides:not(:empty) { margin: 12px 0; }
+.aide-payante { display: inline-flex; align-items: center; gap: 8px; }
+.retour .aides .btn { margin-top: 0; }
+.choix.grise { opacity: 0.3; text-decoration: line-through; }
+.rayon { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+.carte.article { margin: 0; padding: 18px 10px 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; text-align: center; }
+button.carte.article:disabled { opacity: 0.45; cursor: default; }
+.article.acquis { outline: 3px solid var(--vert); }
+.article-nom { font-weight: 700; line-height: 1.15; }
+.apercu-decor { position: relative; width: 72px; height: 72px; border-radius: 14px; overflow: hidden; }
+.choix-avatar .apercu-decor { width: 48px; height: 48px; }
+.apercu-motif { font-size: 2.6rem; line-height: 72px; }
+.choix-avatar .apercu-motif { font-size: 1.8rem; line-height: 48px; }
+.rien { font-size: 1.3rem; color: var(--gris); line-height: 48px; }
+.portrait { display: grid; place-items: center; padding: 14px 0 6px; }
+.montants { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 16px; }
+.ligne-cadeau { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.ligne-cadeau .sujet-desc { flex: none; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
+.vignette {
+  font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 104px; padding: 8px 4px; text-align: center; line-height: 1.1; cursor: pointer;
+  background: white; border: 4px solid white; border-radius: 14px; box-shadow: var(--ombre);
+}
+.vignette.doree { border-color: var(--jaune); background: #fff8e0; }
+.vignette.cachee { background: rgba(255, 255, 255, 0.5); border-style: dashed; border-color: #d8d3e6; box-shadow: none; color: var(--gris); cursor: default; }
+.vignette.doree.cachee { border-color: #e8c766; }
+.vignette-nom { font-size: 0.85rem; font-weight: 700; }
+.dessin { font-size: 2.2rem; line-height: 1.15; }
+.dessin.geant { font-size: 5rem; }
+.nouvelle-vignette { margin: 0; text-align: center; font-weight: 700; background: #fff8e0; border: 3px solid var(--jaune); }
+button.carte.nouvelle-vignette { text-align: center; border: 3px solid var(--jaune); }
+.menu { max-height: 75vh; overflow-y: auto; }

@@ -56,13 +56,27 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Étoiles : ★★★ = 20 points, ★★ = 15 points, ★ = 10 points.
 
 ## Pièces
-- Total qui **ne fait que monter** : il représente la quantité de jeu, alors que la maîtrise représente le niveau. À ne pas confondre avec le score sur 20.
+- **Pièces gagnées** (statistiques) : total qui **ne fait que monter** ; il représente la quantité de jeu, alors que la maîtrise représente le niveau. À ne pas confondre avec le score sur 20.
 - Seules les parties **terminées** comptent.
 - 10 par bonne réponse ; 1re étoile 50, 2e étoile 100, 3e étoile 250 (elles s'additionnent : 3 étoiles d'un coup = 400) ; 1000 à la 3e partie à 20/20.
 - Bonus d'étoiles et de maîtrise : **une fois par leçon et par type de jeu**.
 - Les 1000 pièces demandent trois vraies parties à 20/20 : une validation par une révision ou par un type plus difficile n'en donne pas.
-- Recalculé à partir de tout l'historique (`js/pieces.js`), rien n'est stocké : changer `BAREME` met à jour tout le monde.
+- **Pièces à dépenser** (partout ailleurs) : gagnées, moins achats, aides et dons, plus cadeaux reçus.
+- Les gains sont recalculés à partir de tout l'historique (`js/pieces.js`), ils ne sont pas stockés : changer `BAREME` met à jour tout le monde.
 - Affiché sur les sujets, les leçons, la fin de partie (détail des gains, pièces qui volent vers le total) et les statistiques. Pendant une partie, on garde « +1 » : les pièces ne sont acquises qu'à la fin.
+
+## Dépenser les pièces
+Catalogue et prix dans `js/boutique.js`. Prix **à l'essai** (depuis le 2026-12-30), à ajuster.
+- **Boutique** : accessoires (tête, yeux, cou), monstres, décors, confettis. Acheté une fois, gardé pour toujours. Les 10 monstres d'origine restent gratuits.
+- **Coup de pouce**, 150 : avant de répondre. « Mot manquant » → choix parmi 3 pour cette question ; choix multiple → un mauvais choix grisé.
+- **Seconde chance**, 300 : après une erreur, **avant** de voir la bonne réponse ; nouvel essai. Pas proposée si le joueur n'a pas assez de pièces (la réponse s'affiche directement).
+- **Une seule aide par partie**, l'une ou l'autre. La partie compte normalement pour la maîtrise. Payée tout de suite, même si on se trompe encore ou si on quitte.
+- Prix **fixe** : un prix qui monte dans la journée pénaliserait ceux qui jouent beaucoup.
+- **Cadeaux** entre joueurs du compte : pièces ou objets (l'objet change de propriétaire). Annonce à l'ouverture chez celui qui reçoit, historique des dons et des cadeaux reçus.
+
+## Album d'Italie
+- Une vignette par leçon **maîtrisée** (en jouant ou par une révision), dorée pour les révisions. Rien n'est stocké.
+- Contenu dans `js/album.js`, par identifiant de leçon : **une nouvelle leçon demande une nouvelle vignette**.
 
 ## Joueurs
 - Un **superviseur** crée le compte (seul à avoir un mot de passe) avec au moins un joueur, et peut en ajouter d'autres.
@@ -70,7 +84,8 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Une fois connecté, on passe d'un joueur à l'autre sans mot de passe.
 - Au lancement, le jeu ouvre directement les **sujets** avec le **dernier joueur utilisé sur cet appareil** (retenu dans le navigateur). « Qui joue ? » n'apparaît que si on ne le connaît pas et qu'il y a plusieurs joueurs.
 - **Menu joueur** en haut à droite (nom + avatar, le nom toujours visible) : changer de joueur, ajouter un joueur, statistiques, se déconnecter. Pas de menu pendant une partie.
-- Un joueur ajouté devient le joueur courant.
+- Un joueur ajouté devient le joueur courant. L'ajout demande le **mot de passe du superviseur**.
+- **Mon joueur** : changer nom, monstre, accessoires, décor et confettis, sans mot de passe.
 - Se déconnecter demande confirmation : seul le superviseur a le mot de passe pour revenir.
 - Chaque joueur a un **nom** et un **avatar** (petite sélection de monstres ludiques).
 

@@ -34,9 +34,9 @@ export function afficher(...enfants) {
 export const nombre = (n) => n.toLocaleString("fr-FR");
 
 /** Total de pièces du joueur. grande : bandeau mis en avant, sinon simple pastille. */
-export function bourse(total, grande = false) {
+export function bourse(total, grande = false, unite = "pièces") {
   return h("div", { class: "bourse" + (grande ? " grande" : ""), "aria-label": `${nombre(total)} pièces` },
-    h("span", { class: "piece" }), h("span", { class: "nombre" }, nombre(total)), grande && h("span", { class: "unite" }, "pièces"));
+    h("span", { class: "piece" }), h("span", { class: "nombre" }, nombre(total)), grande && h("span", { class: "unite" }, unite));
 }
 
 /** Fenêtre modale simple (aide, confirmations). */

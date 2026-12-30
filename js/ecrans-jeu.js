@@ -1,15 +1,17 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.17.0";
-import { gains, totalPieces } from "./pieces.js?v=0.17.0";
-import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.17.0";
-import { svgAvatar } from "./avatars.js?v=0.17.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.17.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.17.0";
-import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.17.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.17.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.17.0";
-import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.17.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.18.0";
+import { AIDES, solde } from "./boutique.js?v=0.18.0";
+import { VIGNETTES, vignettesObtenues } from "./album.js?v=0.18.0";
+import { gains } from "./pieces.js?v=0.18.0";
+import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.18.0";
+import { svgAvatar } from "./avatars.js?v=0.18.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.18.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.18.0";
+import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.18.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.18.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.18.0";
+import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.18.0";
 
 export const SUJETS = [ARTICLES, ADVERBES, PRESENT];
 
@@ -26,7 +28,10 @@ const DELAI_BONNE_REPONSE = 400; // ms
 export function ecranSujets(ctx) {
   afficher(
     ctx.entete?.(),
-    bourse(totalPieces(ctx.parties), true),
+    bourse(solde(ctx), true),
+    ctx.ouvrir && h("div", { class: "raccourcis" },
+      h("button", { class: "btn secondaire petit", onclick: ctx.ouvrir.boutique }, "🛍️ Boutique"),
+      h("button", { class: "btn secondaire petit", onclick: ctx.ouvrir.album }, "📖 Album")),
     h("h2", {}, "Choisis un sujet"),
     ...SUJETS.map((s) => {
       const e = etatSujet(ctx.parties, s);
@@ -58,7 +63,7 @@ export function ecranLecons(ctx, sujet) {
     ctx.entete?.(),
     h("div", { class: "barre-retour" },
       h("button", { class: "lien", onclick: () => ecranSujets(ctx) }, "← Sujets"),
-      bourse(totalPieces(ctx.parties))),
+      bourse(solde(ctx))),
     h("h2", {}, sujet.titre),
     ...blocs.map((b) => h("section", {},
       h("h3", { class: "bloc" }, b.nom),
@@ -107,8 +112,9 @@ export function ecranPartie(ctx, sujet, lecon, type) {
   let index = 0;
   let score = 0;
   let serie = 0; // bonnes réponses de suite
+  let aide = null; // "pouce" ou "chance" : une seule aide par partie
 
-  const monstre = ctx.joueur && brut(svgAvatar(ctx.joueur.avatar, 34));
+  const monstre = ctx.joueur && brut(svgAvatar(ctx.joueur, 34));
   const feu = h("span", { class: "flamme", hidden: true });
   const compteur = h("span", { class: "compteur" });
   const points = h("span", { class: "points" });
@@ -149,7 +155,15 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     barre.firstChild.style.width = `${(100 * index) / total}%`;
   }
 
+  const payer = (genre) => {
+    aide = genre;
+    ctx.depenser({ genre: "aide", objet: genre, prix: AIDES[genre].prix });
+  };
+  const boutonAide = (genre, onclick) => h("button", { class: "btn petit aide-payante", disabled: solde(ctx) < AIDES[genre].prix, onclick },
+    AIDES[genre].nom, h("span", { class: "prix" }, h("span", { class: "piece" }), AIDES[genre].prix));
+
   function question() {
+    if (clavier) clavier.hidden = false;
     monstre?.classList.remove("triste");
     majBandeau();
     const item = questions[index];
@@ -161,14 +175,47 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     if (type.id === "indice" && item.indice) enonce.push(h("p", { class: "indice" }, `(${item.indice})`));
 
     const retour = h("div", { class: "retour" });
+    const aides = h("div", { class: "aides" });
     let repondu = false;
+    let enAttente = false; // seconde chance proposée, réponse pas encore montrée
 
     const valider = (tape, bouton) => {
-      if (repondu) return;
+      if (repondu || enAttente || !tape.trim()) return;
+      aides.replaceChildren();
       const solutions = type.id === "complet" ? [item.complet] : item.reponses;
-      if (!tape.trim()) return;
-      repondu = true;
       const ok = solutions.some((s) => estJuste(tape, s));
+      if (!ok && !aide && ctx.depenser && solde(ctx) >= AIDES.chance.prix) proposerChance(bouton);
+      else conclure(ok, bouton);
+    };
+
+    /** Après une erreur, avant de montrer la bonne réponse. */
+    const proposerChance = (bouton) => {
+      enAttente = true;
+      const champ = bouton ? null : zone.querySelector("input");
+      const boutons = [...zone.querySelectorAll("button.choix, button.valider")];
+      boutons.forEach((b) => (b.disabled = true));
+      if (champ) champ.readOnly = true;
+      (bouton ?? champ).classList.add("faux");
+      rate(monstre, bouton ?? champ);
+      const vider = () => { enAttente = false; retour.className = "retour"; retour.replaceChildren(); };
+      const rejouer = () => {
+        payer("chance");
+        vider();
+        monstre?.classList.remove("triste");
+        boutons.forEach((b) => (b.disabled = b === bouton || b.classList.contains("grise")));
+        if (champ) { champ.readOnly = false; champ.classList.remove("faux", "tremble"); champ.value = ""; champ.focus(); }
+      };
+      retour.className = "retour faux";
+      retour.replaceChildren(
+        h("div", { class: "retour-titre" }, "Raté…"),
+        h("div", { class: "aides" }, boutonAide("chance", rejouer),
+          h("button", { class: "btn secondaire petit", onclick: () => { vider(); conclure(false, bouton, true); } }, "Voir la réponse")));
+      if (clavier) retour.scrollIntoView({ block: "nearest" });
+    };
+
+    /** Compte la réponse. dejaMontree : l'erreur a déjà été animée. */
+    const conclure = (ok, bouton, dejaMontree = false) => {
+      repondu = true;
       if (ok) score++;
       serie = ok ? serie + 1 : 0;
       majBandeau();
@@ -180,7 +227,7 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       if (bouton) bouton.classList.add(ok ? "juste" : "faux");
       flamme(feu, serie);
       if (ok) bravo(monstre, bouton ?? champ, points);
-      else rate(monstre, bouton ?? champ);
+      else if (!dejaMontree) rate(monstre, bouton ?? champ);
       // Bonne réponse : bref flash vert puis question suivante, sans clic.
       if (ok) { setTimeout(suivant, DELAI_BONNE_REPONSE); return; }
       reposer(item);
@@ -194,11 +241,29 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       if (clavier) retour.scrollIntoView({ block: "nearest" });
     };
 
+    const listeChoix = () => h("div", { class: "choix-liste" },
+      ...propositions(item, lecon).map((p) =>
+        h("button", { class: "btn secondaire choix", onclick: (e) => valider(p, e.currentTarget) }, p)));
     let saisie;
+
+    /** Coup de pouce : la saisie devient un choix parmi 3, ou un mauvais choix est grisé. */
+    const pouce = () => {
+      payer("pouce");
+      aides.replaceChildren();
+      if (type.id === "trou") {
+        const choix = listeChoix();
+        saisie.replaceWith(choix);
+        if (clavier) clavier.hidden = true;
+        return;
+      }
+      const faux = [...saisie.children].filter((b) => !item.reponses.some((r) => estJuste(b.textContent, r)));
+      const b = faux[Math.floor(Math.random() * faux.length)];
+      b.disabled = true;
+      b.classList.add("grise");
+    };
+
     if (type.id === "qcm" || type.id === "indice") {
-      saisie = h("div", { class: "choix-liste" },
-        ...propositions(item, lecon).map((p) =>
-          h("button", { class: "btn secondaire choix", onclick: (e) => valider(p, e.currentTarget) }, p)));
+      saisie = listeChoix();
     } else {
       const champ = h("input", {
         type: "text", class: "champ", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
@@ -213,11 +278,12 @@ export function ecranPartie(ctx, sujet, lecon, type) {
       });
       saisie = h("div", { class: "saisie" }, champ,
         !clavier && h("button", { class: "btn valider", onclick: () => valider(champ.value) }, "OK"));
-      saisieEnCours = { champ, solutions: item.reponses.map(normaliser), valider, repondu: () => repondu };
+      saisieEnCours = { champ, solutions: item.reponses.map(normaliser), valider, repondu: () => repondu || enAttente };
       setTimeout(() => champ.focus(), 0);
     }
 
-    zone.replaceChildren(h("div", { class: "carte question" }, ...enonce, saisie), retour);
+    zone.replaceChildren(h("div", { class: "carte question" }, ...enonce, saisie), aides, retour);
+    if (!aide && ctx.depenser && type.id !== "complet") aides.append(boutonAide("pouce", pouce));
   }
 
   /** Après une erreur, la même question revient 2 questions plus loin (à la place d'une autre,
@@ -259,7 +325,7 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
   const avant = etatLecon(ctx.parties.filter((p) => p !== partie), lecon, sujet).types.find((t) => t.type === type.id);
   const gros = h("div", { class: "gros-score" }, `${partie.score}/${partie.total}`);
   // Pièces gagnées : une ligne par sorte de gain, puis le total du joueur.
-  const total = totalPieces(ctx.parties);
+  const total = solde(ctx);
   const gain = gains(ctx.parties).at(-1);
   const lignes = [
     [`${partie.score} bonne${partie.score > 1 ? "s" : ""} réponse${partie.score > 1 ? "s" : ""}`, gain.reponses],
@@ -269,6 +335,9 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
     points, el: h("div", { class: "gain" }, h("span", {}, texte), h("b", {}, `+${nombre(points)}`)),
   }));
   const maBourse = bourse(total, true);
+  // Vignettes de l'album gagnées avec cette partie (plusieurs si une révision vient d'être maîtrisée).
+  const dejaLa = vignettesObtenues(ctx.parties.filter((p) => p !== partie), [sujet]);
+  const vignettes = [...vignettesObtenues(ctx.parties, [sujet])].filter((id) => !dejaLa.has(id)).map((id) => VIGNETTES[id]);
   let message;
   if (e.maitrise) message = `Tu maîtrises « ${type.nom} » sur cette leçon !`;
   else if (reussie) message = `Leçon réussie : ${e.reussites}/${REUSSITES_POUR_MAITRISE} pour maîtriser « ${type.nom} ».`;
@@ -283,10 +352,13 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
       h("p", {}, message),
       e.maitrise && lecon.revise && h("p", {}, `Cela valide aussi ${texteCouvertes(lecon, sujet)}.`),
       h("div", { class: "carte gains" }, ...lignes.map((l) => l.el), maBourse),
+      vignettes.length > 0 && h("button", { class: "carte nouvelle-vignette", onclick: ctx.ouvrir?.album },
+        h("div", { class: "dessin" }, vignettes.slice(0, 8).map((v) => v[0]).join(" ")),
+        h("div", {}, vignettes.length > 1 ? `${vignettes.length} nouvelles vignettes dans ton album !` : `Nouvelle vignette : ${vignettes[0][1]}`)),
       h("button", { class: "btn large", onclick: () => ecranPartie(ctx, sujet, lecon, type) }, "Rejouer"),
       h("button", { class: "btn secondaire large", onclick: () => ecranLecons(ctx, sujet) }, "Retour aux leçons")),
   );
   defiler(gros, partie.score, partie.total);
   verserPieces(lignes, maBourse, total - gain.total);
-  if (reussie) confettis();
+  if (reussie) confettis(ctx.joueur?.tenue?.confettis);
 }

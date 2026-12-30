@@ -4,6 +4,7 @@ rules_version = '2';
 //   comptes/{uid}
 //   comptes/{uid}/joueurs/{joueurId}
 //   comptes/{uid}/joueurs/{joueurId}/parties/{partieId}
+//   comptes/{uid}/joueurs/{joueurId}/mouvements/{mouvementId}  (achats, aides, cadeaux)
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -32,6 +33,19 @@ service cloud.firestore {
             && request.resource.data.score <= request.resource.data.total
             && request.resource.data.lecon is string
             && request.resource.data.type in ['indice', 'qcm', 'trou', 'complet'];
+          allow update: if false;
+          allow delete: if estProprietaire(uid);
+        }
+
+        match /mouvements/{mouvementId} {
+          allow read: if estProprietaire(uid);
+          // Comme une partie : enregistré une fois, jamais modifié.
+          allow create: if estProprietaire(uid)
+            && request.resource.data.genre in ['achat', 'aide', 'don', 'recu']
+            && request.resource.data.date is int
+            && (!('prix' in request.resource.data) || (request.resource.data.prix is int && request.resource.data.prix >= 0))
+            && (!('pieces' in request.resource.data) || (request.resource.data.pieces is int && request.resource.data.pieces > 0))
+            && (!('objet' in request.resource.data) || request.resource.data.objet is string);
           allow update: if false;
           allow delete: if estProprietaire(uid);
         }

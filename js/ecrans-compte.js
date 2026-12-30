@@ -1,11 +1,11 @@
 // Écrans du compte : accueil, connexion, création de compte, choix et ajout de joueur.
 
-import { h, brut, afficher } from "./ui.js?v=0.17.0";
-import { svgAvatar, AVATARS } from "./avatars.js?v=0.17.0";
+import { h, brut, afficher } from "./ui.js?v=0.18.0";
+import { svgAvatar, AVATARS } from "./avatars.js?v=0.18.0";
 import {
   creerCompte, connecter, deconnecter, reinitialiserMotDePasse, messageErreur,
-  ajouterJoueur,
-} from "./firebase.js?v=0.17.0";
+  ajouterJoueur, verifierMotDePasse,
+} from "./firebase.js?v=0.18.0";
 
 const avatar = (id, taille) => brut(svgAvatar(id, taille));
 
@@ -134,7 +134,7 @@ export function ecranJoueurs(joueurs, actions) {
     h("h2", {}, "Qui joue ?"),
     h("div", { class: "grille-joueurs" },
       ...joueurs.map((j) => h("button", { class: "carte joueur", onclick: () => actions.choisir(j) },
-        avatar(j.avatar, 72),
+        avatar(j, 72),
         h("span", { class: "joueur-nom" }, j.nom),
         j.superviseur && h("span", { class: "badge-sup" }, "superviseur"))),
       h("button", { class: "carte joueur ajouter", onclick: actions.ajouter },
@@ -147,13 +147,23 @@ export function ecranJoueurs(joueurs, actions) {
 export function ecranAjoutJoueur(user, quandAjoute, retour) {
   const nom = champ("Nom du joueur", { type: "text", maxlength: "30", autocomplete: "off" });
   const av = choixAvatar(AVATARS[1].id);
+  // « new-password » : le navigateur ne le remplit pas tout seul, sinon la demande ne protégerait rien.
+  const mdp = champ("Mot de passe du superviseur", { type: "password", autocomplete: "new-password" });
   const erreur = zoneErreur();
   const bouton = h("button", { class: "btn large", type: "submit" }, "Ajouter");
 
   const envoyer = async (e) => {
     e.preventDefault();
     if (!nom.input.value.trim()) { erreur.textContent = "Indique un nom."; return; }
+    if (!mdp.input.value) { erreur.textContent = "Indique le mot de passe du superviseur."; return; }
     bouton.disabled = true;
+    try {
+      await verifierMotDePasse(mdp.input.value);
+    } catch (err) {
+      erreur.textContent = /invalid-credential|wrong-password/.test(err.code) ? "Mot de passe incorrect." : messageErreur(err);
+      bouton.disabled = false;
+      return;
+    }
     try {
       quandAjoute(await ajouterJoueur(user.uid, { nom: nom.input.value, avatar: av.valeur() }));
     } catch (err) {
@@ -166,7 +176,7 @@ export function ecranAjoutJoueur(user, quandAjoute, retour) {
     h("button", { class: "lien", onclick: retour }, "← Retour"),
     h("h2", {}, "Nouveau joueur"),
     h("form", { class: "carte formulaire", onsubmit: envoyer },
-      nom.bloc, h("div", { class: "etiquette" }, "Avatar"), av.grille, erreur, bouton),
+      nom.bloc, h("div", { class: "etiquette" }, "Avatar"), av.grille, mdp.bloc, erreur, bouton),
   );
   nom.input.focus();
 }
@@ -178,7 +188,7 @@ export function demanderDeconnexion(user) {
 
 /**
  * Barre du haut hors partie : titre à gauche, joueur courant à droite. Un clic sur le joueur ouvre le menu.
- * actions : { choisir(joueur), ajouter(), stats(), quitter() }
+ * actions : { choisir(joueur), ajouter(), monJoueur(), boutique(), album(), cadeaux(), stats(), quitter() }
  */
 export function barreJoueur(joueur, joueurs, actions) {
   const entree = (contenu, fn, classe = "") =>
@@ -186,16 +196,18 @@ export function barreJoueur(joueur, joueurs, actions) {
   const menu = h("div", { class: "menu", hidden: true },
     h("div", { class: "menu-joueurs" }, ...joueurs.map((j) => {
       const actuel = j.id === joueur.id;
-      return entree([avatar(j.avatar, 32), h("span", { class: "menu-nom" }, j.nom), actuel && h("span", { class: "coche", "aria-label": "joueur actuel" }, "✓")],
+      return entree([avatar(j, 32), h("span", { class: "menu-nom" }, j.nom), actuel && h("span", { class: "coche", "aria-label": "joueur actuel" }, "✓")],
         () => { if (!actuel) actions.choisir(j); }, actuel ? "actuel" : "");
     })),
     h("hr"),
-    entree([h("span", { class: "menu-icone" }, "+"), "Ajouter un joueur"], actions.ajouter),
-    entree([h("span", { class: "menu-icone" }, "📊"), "Statistiques"], actions.stats),
+    ...[["🎨", "Mon joueur", actions.monJoueur], ["🛍️", "Boutique", actions.boutique], ["📖", "Album d'Italie", actions.album],
+      ["🎁", "Cadeaux", actions.cadeaux], ["📊", "Statistiques", actions.stats]]
+      .map(([icone, texte, fn]) => entree([h("span", { class: "menu-icone" }, icone), texte], fn)),
     h("hr"),
-    entree(["Se déconnecter"], actions.quitter, "discret"));
+    entree([h("span", { class: "menu-icone" }, "+"), "Ajouter un joueur"], actions.ajouter),
+    entree([h("span", { class: "menu-icone" }), "Se déconnecter"], actions.quitter, "discret"));
   const bouton = h("button", { class: "bouton-joueur", "aria-expanded": "false", onclick: () => (menu.hidden ? ouvrir() : fermer()) },
-    h("span", { class: "joueur-nom" }, joueur.nom), avatar(joueur.avatar, 40), h("span", { class: "fleche" }, "▾"));
+    h("span", { class: "joueur-nom" }, joueur.nom), avatar(joueur, 40), h("span", { class: "fleche" }, "▾"));
   const bloc = h("div", { class: "bloc-joueur" }, bouton, menu);
 
   const dehors = (e) => { if (!bloc.contains(e.target)) fermer(); };

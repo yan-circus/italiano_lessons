@@ -1,6 +1,7 @@
 // Animations ludiques. Passer une ligne à false suffit pour couper une animation.
 
-import { nombre } from "./ui.js?v=0.17.0";
+import { MOTIFS_CONFETTIS } from "./boutique.js?v=0.18.0";
+import { nombre } from "./ui.js?v=0.18.0";
 
 export const ANIMATIONS = {
   cercles: true,    // les cercles du fond se promènent
@@ -167,16 +168,18 @@ function volDePieces(depuis, vers, combien) {
   }
 }
 
-/** Pluie de confettis aux couleurs de l'Italie. */
-export function confettis() {
+/** Pluie de confettis aux couleurs de l'Italie, ou du motif acheté dans la boutique. */
+export function confettis(motif) {
   if (!active("confettis")) return;
+  const dessin = MOTIFS_CONFETTIS[motif];
   const couleurs = ["#2fb36d", "#ffffff", "#ef4f4f"];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < (dessin ? 45 : 90); i++) {
     const l = alea(7, 12);
-    ephemere("confetti", { left: `${alea(0, 100)}vw`, top: "-20px", width: `${l}px`, height: `${l * 1.6}px`, background: couleurs[i % 3] }, [
+    const style = dessin ? { fontSize: `${l * 2.4}px` } : { width: `${l}px`, height: `${l * 1.6}px`, background: couleurs[i % 3] };
+    ephemere(dessin ? "motif" : "confetti", { left: `${alea(0, 100)}vw`, top: "-40px", ...style }, [
       { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
       { opacity: 1, offset: 0.8 },
-      { transform: `translate(${alea(-90, 90)}px, 105vh) rotate3d(1, 1, ${alea(0, 1)}, ${alea(500, 1300)}deg)`, opacity: 0 },
-    ], { duration: alea(1900, 3600), delay: alea(0, 900), easing: "cubic-bezier(.3, .3, .7, 1)" });
+      { transform: `translate(${alea(-90, 90)}px, 105vh) ${dessin ? `rotate(${alea(-200, 200)}deg)` : `rotate3d(1, 1, ${alea(0, 1)}, ${alea(500, 1300)}deg)`}`, opacity: 0 },
+    ], { duration: alea(1900, 3600), delay: alea(0, 900), easing: "cubic-bezier(.3, .3, .7, 1)" }, dessin);
   }
 }

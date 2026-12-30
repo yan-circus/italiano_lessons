@@ -22,8 +22,9 @@ Jeu pédagogique pour apprendre la **grammaire italienne** à des joueurs **fran
 - `js/animations.js` : animations, chacune activable ou non dans `ANIMATIONS`.
 - `js/progression.js` : maîtrise calculée à partir de la liste des parties.
 - `js/pieces.js` : pièces gagnées (`BAREME`), recalculées à partir des parties.
-- `js/firebase.js` : Auth + Firestore (`comptes/{uid}/joueurs/{id}/parties/{id}`).
-- `js/ecrans-*.js` : écrans (compte, jeu, stats). `js/avatars.js` : monstres SVG.
+- `js/boutique.js` : catalogue, prix des aides, solde. `js/decors.js` : fonds SVG. `js/album.js` : une vignette par leçon (à compléter pour chaque nouvelle leçon).
+- `js/firebase.js` : Auth + Firestore (`comptes/{uid}/joueurs/{id}/parties/{id}` et `/mouvements/{id}` : achats, aides, cadeaux).
+- `js/ecrans-*.js` : écrans (compte, jeu, boutique et album, stats). `js/avatars.js` : monstres et accessoires SVG.
 - `js/contenu/<sujet>.js` : contenu d'un sujet. Item = `"français|italien"`, partie à trouver entre `[crochets]` ; synonymes acceptés avec `/` : `[adesso/ora]`.
 
 ## Développement

@@ -1,9 +1,9 @@
 // Pièces : total qui ne fait que monter, recalculé à partir de toutes les parties terminées.
 // Rien n'est stocké à part : changer le barème met à jour tout l'historique.
 
-import { etoiles } from "./ui.js?v=0.17.0";
-import { REUSSITES_POUR_MAITRISE } from "./jeu.js?v=0.17.0";
-import { estReussie } from "./progression.js?v=0.17.0";
+import { etoiles } from "./ui.js?v=0.18.0";
+import { REUSSITES_POUR_MAITRISE } from "./jeu.js?v=0.18.0";
+import { estReussie } from "./progression.js?v=0.18.0";
 
 export const BAREME = {
   reponse: 10,

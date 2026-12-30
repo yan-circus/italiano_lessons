@@ -4,10 +4,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+  EmailAuthProvider, reauthenticateWithCredential,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, connectFirestoreEmulator, doc, setDoc, collection, addDoc, getDocs,
-  query, orderBy, serverTimestamp,
+  query, orderBy, serverTimestamp, updateDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // Cette configuration n'est pas secrète : la sécurité est assurée par firestore.rules.
@@ -58,6 +59,10 @@ export const connecter = (email, motDePasse) => signInWithEmailAndPassword(auth,
 export const deconnecter = () => signOut(auth);
 export const reinitialiserMotDePasse = (email) => sendPasswordResetEmail(auth, email);
 
+/** Vérifie le mot de passe du superviseur, déjà connecté (rejette s'il est faux). */
+export const verifierMotDePasse = (motDePasse) =>
+  reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, motDePasse));
+
 /** Message d'erreur Firebase en français. */
 export function messageErreur(err) {
   const code = err?.code || "";
@@ -91,10 +96,38 @@ export async function ajouterJoueur(uid, { nom, avatar, superviseur = false }) {
   return { id: ref.id, nom: nom.trim(), avatar, superviseur };
 }
 
-// ---------- Parties d'un joueur ----------
+const refJoueur = (uid, id) => doc(db, "comptes", uid, "joueurs", id);
+
+/** Change le nom, l'avatar, la tenue… d'un joueur. */
+export const modifierJoueur = (uid, id, champs) => updateDoc(refJoueur(uid, id), champs);
+
+/**
+ * Cadeau d'un joueur à un autre : tout est enregistré ensemble, ou rien.
+ * quoi : { pieces } ou { objet } ; champs : changements du donneur (s'il portait l'objet).
+ */
+export async function offrir(uid, de, a, quoi, champs = null) {
+  const date = Date.now();
+  const don = { genre: "don", ...quoi, a: a.id, aNom: a.nom, date };
+  const lot = writeBatch(db);
+  lot.set(doc(collection(refJoueur(uid, de.id), "mouvements")), don);
+  lot.set(doc(collection(refJoueur(uid, a.id), "mouvements")), { genre: "recu", ...quoi, de: de.id, deNom: de.nom, date });
+  if (champs) lot.update(refJoueur(uid, de.id), champs);
+  await lot.commit();
+  return don;
+}
+
+// ---------- Parties et mouvements de pièces d'un joueur ----------
 export function stockageJoueur(uid, joueurId) {
   const parties = collection(db, "comptes", uid, "joueurs", joueurId, "parties");
+  const mouvements = collection(refJoueur(uid, joueurId), "mouvements");
   return {
+    async chargerMouvements() {
+      const snap = await getDocs(query(mouvements, orderBy("date")));
+      return snap.docs.map((d) => d.data());
+    },
+    async ajouterMouvement(mouvement) {
+      await addDoc(mouvements, mouvement);
+    },
     async chargerParties() {
       const snap = await getDocs(query(parties, orderBy("date")));
       return snap.docs.map((d) => d.data());
