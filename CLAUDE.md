@@ -21,6 +21,7 @@ Jeu pédagogique pour apprendre la **grammaire italienne** à des joueurs **fran
 - `js/clavier.js` : clavier à l'écran (tactile), touches actives déduites des réponses de la leçon.
 - `js/animations.js` : animations, chacune activable ou non dans `ANIMATIONS`.
 - `js/progression.js` : maîtrise calculée à partir de la liste des parties.
+- `js/pieces.js` : pièces gagnées (`BAREME`), recalculées à partir des parties.
 - `js/firebase.js` : Auth + Firestore (`comptes/{uid}/joueurs/{id}/parties/{id}`).
 - `js/ecrans-*.js` : écrans (compte, jeu, stats). `js/avatars.js` : monstres SVG.
 - `js/contenu/<sujet>.js` : contenu d'un sujet. Item = `"français|italien"`, partie à trouver entre `[crochets]` ; synonymes acceptés avec `/` : `[adesso/ora]`.

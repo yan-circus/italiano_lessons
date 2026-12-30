@@ -1,5 +1,7 @@
 // Animations ludiques. Passer une ligne à false suffit pour couper une animation.
 
+import { nombre } from "./ui.js?v=0.16.0";
+
 export const ANIMATIONS = {
   cercles: true,    // les cercles du fond se promènent
   bulles: true,     // ils éclatent quand on les touche (hors partie)
@@ -10,6 +12,7 @@ export const ANIMATIONS = {
   serie: true,      // flamme à partir de 5 bonnes réponses de suite
   etoiles: true,    // fin de partie : étoiles qui tombent, score qui défile
   confettis: true,  // 20/20
+  pieces: true,     // fin de partie : les pièces gagnées volent vers le total
   tampon: true,     // type de jeu tout juste maîtrisé
 };
 
@@ -115,17 +118,53 @@ export function flamme(el, serie) {
 }
 
 // ---------- Fin de partie ----------
-/** Fait défiler le score de 0 à sa valeur. */
-export function defiler(el, score, total) {
-  if (!active("etoiles") || !score) return;
-  const debut = performance.now(), duree = 900;
+/** Fait défiler un nombre de « de » à « a » ; texte(n) donne ce qui est affiché. */
+function compter(el, de, a, duree, texte) {
+  const debut = performance.now();
   const pas = (t) => {
     const p = Math.max(0, Math.min(1, (t - debut) / duree));
-    el.textContent = `${Math.round(score * p)}/${total}`;
+    el.textContent = texte(Math.round(de + (a - de) * p));
     if (p < 1 && el.isConnected) requestAnimationFrame(pas);
   };
-  el.textContent = `0/${total}`;
+  el.textContent = texte(de);
   requestAnimationFrame(pas);
+}
+
+/** Fait défiler le score de 0 à sa valeur. */
+export function defiler(el, score, total) {
+  if (active("etoiles") && score) compter(el, 0, score, 900, (n) => `${n}/${total}`);
+}
+
+/** Les lignes de gains arrivent une par une ; leurs pièces volent vers la bourse, qui se remplit. */
+export function verserPieces(lignes, bourse, depart) {
+  if (!active("pieces")) return;
+  const affiche = bourse.querySelector(".nombre");
+  affiche.textContent = nombre(depart);
+  let total = depart;
+  lignes.forEach(({ el, points }, i) => {
+    const de = total, a = (total += points), delai = 900 + i * 900;
+    el.animate([{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 1, transform: "none" }],
+      { duration: 250, delay: delai, easing: "ease-out", fill: "backwards" });
+    setTimeout(() => {
+      if (!el.isConnected || !points) return; // le joueur a déjà changé d'écran
+      volDePieces(el.lastElementChild, bourse.querySelector(".piece"), Math.min(14, 4 + Math.round(points / 60)));
+      setTimeout(() => { if (el.isConnected) { compter(affiche, de, a, 450, nombre); relancer(bourse.querySelector(".piece"), "gonfle"); } }, 400);
+    }, delai + 200);
+  });
+}
+
+function volDePieces(depuis, vers, combien) {
+  const a = depuis.getBoundingClientRect(), b = vers.getBoundingClientRect();
+  const x = a.left + a.width / 2, y = a.top + a.height / 2;
+  const dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y;
+  for (let i = 0; i < combien; i++) {
+    const ex = alea(-60, 60), ey = alea(-70, -15);
+    ephemere("piece", { left: `${x}px`, top: `${y}px` }, [
+      { transform: "translate(-50%, -50%) scale(0.4)", opacity: 0 },
+      { transform: `translate(calc(-50% + ${ex}px), calc(-50% + ${ey}px)) rotateY(180deg)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotateY(540deg)`, opacity: 1 },
+    ], { duration: 550, delay: i * 25, easing: "ease-in-out" });
+  }
 }
 
 /** Pluie de confettis aux couleurs de l'Italie. */

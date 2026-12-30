@@ -54,6 +54,15 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - 1 point par bonne réponse (max 20 par partie).
 - Étoiles : ★★★ = 20 points, ★★ = 15 points, ★ = 10 points.
 
+## Pièces
+- Total qui **ne fait que monter** : il représente la quantité de jeu, alors que la maîtrise représente le niveau. À ne pas confondre avec le score sur 20.
+- Seules les parties **terminées** comptent.
+- 10 par bonne réponse ; 1re étoile 50, 2e étoile 100, 3e étoile 250 (elles s'additionnent : 3 étoiles d'un coup = 400) ; 1000 à la 3e partie à 20/20.
+- Bonus d'étoiles et de maîtrise : **une fois par leçon et par type de jeu**.
+- Les 1000 pièces demandent trois vraies parties à 20/20 : une validation par une révision ou par un type plus difficile n'en donne pas.
+- Recalculé à partir de tout l'historique (`js/pieces.js`), rien n'est stocké : changer `BAREME` met à jour tout le monde.
+- Affiché sur les sujets, les leçons, la fin de partie (détail des gains, pièces qui volent vers le total) et les statistiques. Pendant une partie, on garde « +1 » : les pièces ne sont acquises qu'à la fin.
+
 ## Joueurs
 - Un **superviseur** crée le compte (seul à avoir un mot de passe) avec au moins un joueur, et peut en ajouter d'autres.
 - Le superviseur est lui-même un joueur.

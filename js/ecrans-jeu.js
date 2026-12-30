@@ -1,14 +1,15 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles } from "./ui.js?v=0.15.0";
-import { entree, bravo, rate, flamme, defiler, confettis } from "./animations.js?v=0.15.0";
-import { svgAvatar } from "./avatars.js?v=0.15.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.15.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.15.0";
-import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.15.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.15.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.15.0";
-import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.15.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.16.0";
+import { gains, totalPieces } from "./pieces.js?v=0.16.0";
+import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.16.0";
+import { svgAvatar } from "./avatars.js?v=0.16.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.16.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.16.0";
+import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.16.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.16.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.16.0";
+import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.16.0";
 
 export const SUJETS = [ARTICLES, ADVERBES, PRESENT];
 
@@ -25,6 +26,7 @@ const DELAI_BONNE_REPONSE = 400; // ms
 export function ecranSujets(ctx) {
   afficher(
     ctx.entete?.(),
+    bourse(totalPieces(ctx.parties), true),
     h("h2", {}, "Choisis un sujet"),
     ...SUJETS.map((s) => {
       const e = etatSujet(ctx.parties, s);
@@ -55,7 +57,8 @@ export function ecranLecons(ctx, sujet) {
   afficher(
     ctx.entete?.(),
     h("div", { class: "barre-retour" },
-      h("button", { class: "lien", onclick: () => ecranSujets(ctx) }, "← Sujets")),
+      h("button", { class: "lien", onclick: () => ecranSujets(ctx) }, "← Sujets"),
+      bourse(totalPieces(ctx.parties))),
     h("h2", {}, sujet.titre),
     ...blocs.map((b) => h("section", {},
       h("h3", { class: "bloc" }, b.nom),
@@ -255,6 +258,17 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
   // « partie » est la dernière de la liste : sans elle, on sait si la maîtrise vient d'être obtenue.
   const avant = etatLecon(ctx.parties.filter((p) => p !== partie), lecon, sujet).types.find((t) => t.type === type.id);
   const gros = h("div", { class: "gros-score" }, `${partie.score}/${partie.total}`);
+  // Pièces gagnées : une ligne par sorte de gain, puis le total du joueur.
+  const total = totalPieces(ctx.parties);
+  const gain = gains(ctx.parties).at(-1);
+  const lignes = [
+    [`${partie.score} bonne${partie.score > 1 ? "s" : ""} réponse${partie.score > 1 ? "s" : ""}`, gain.reponses],
+    gain.etoiles && [`${gain.nouvelles > 1 ? "Nouvelles étoiles" : "Nouvelle étoile"} ${"★".repeat(gain.nouvelles)}`, gain.etoiles],
+    gain.maitrise && [`${REUSSITES_POUR_MAITRISE} parties à ${partie.total}/${partie.total}`, gain.maitrise],
+  ].filter(Boolean).map(([texte, points]) => ({
+    points, el: h("div", { class: "gain" }, h("span", {}, texte), h("b", {}, `+${nombre(points)}`)),
+  }));
+  const maBourse = bourse(total, true);
   let message;
   if (e.maitrise) message = `Tu maîtrises « ${type.nom} » sur cette leçon !`;
   else if (reussie) message = `Leçon réussie : ${e.reussites}/${REUSSITES_POUR_MAITRISE} pour maîtriser « ${type.nom} ».`;
@@ -268,9 +282,11 @@ function ecranResultat(ctx, sujet, lecon, type, partie) {
       e.maitrise && !avant.maitrise && h("div", { class: "tampon" }, "Maîtrisé !"),
       h("p", {}, message),
       e.maitrise && lecon.revise && h("p", {}, `Cela valide aussi ${texteCouvertes(lecon, sujet)}.`),
+      h("div", { class: "carte gains" }, ...lignes.map((l) => l.el), maBourse),
       h("button", { class: "btn large", onclick: () => ecranPartie(ctx, sujet, lecon, type) }, "Rejouer"),
       h("button", { class: "btn secondaire large", onclick: () => ecranLecons(ctx, sujet) }, "Retour aux leçons")),
   );
   defiler(gros, partie.score, partie.total);
+  verserPieces(lignes, maBourse, total - gain.total);
   if (reussie) confettis();
 }

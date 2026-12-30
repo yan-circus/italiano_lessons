@@ -30,6 +30,15 @@ export function afficher(...enfants) {
   window.scrollTo(0, 0);
 }
 
+/** 12340 → « 12 340 ». */
+export const nombre = (n) => n.toLocaleString("fr-FR");
+
+/** Total de pièces du joueur. grande : bandeau mis en avant, sinon simple pastille. */
+export function bourse(total, grande = false) {
+  return h("div", { class: "bourse" + (grande ? " grande" : ""), "aria-label": `${nombre(total)} pièces` },
+    h("span", { class: "piece" }), h("span", { class: "nombre" }, nombre(total)), grande && h("span", { class: "unite" }, "pièces"));
+}
+
 /** Fenêtre modale simple (aide, confirmations). */
 export function modale(titre, contenu) {
   const fermer = () => fond.remove();
