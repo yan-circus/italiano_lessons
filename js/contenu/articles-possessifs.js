@@ -1,10 +1,10 @@
-// Sujet : Articles et possessifs (15 leçons). Voir docs/sujets/articles-possessifs.md
+// Sujet : Articles et possessifs (16 leçons). Voir docs/sujets/articles-possessifs.md
 // Format d'un item : "français|italien" avec la partie à trouver entre [crochets],
 // et un indice facultatif à la fin entre (parenthèses) : le singulier pour un pluriel,
 // le genre pour un mot en l'. Sinon le genre est déduit automatiquement de la réponse.
 // Choix multiple : leurres tirés de `choix`, ou calculés par `leurres(reponse)`.
 
-import { leurresPossessif } from "../jeu.js?v=0.16.0";
+import { leurresPossessif } from "../jeu.js?v=0.17.0";
 
 // ---------- Leurres ----------
 const DEF_SING = ["il", "lo", "l'", "la"];
@@ -496,11 +496,10 @@ const L12 = {
   ],
 };
 
-// ---------- D. Fin du sujet ----------
 const L13 = {
   id: "ap-13",
   titre: "Pronoms possessifs",
-  bloc: "Fin du sujet",
+  bloc: "Possessifs",
   leurres: leurresPossessif,
   aide: `
     <p>Le <b>pronom possessif</b> remplace le nom : <i>le mien, la tienne, les siens…</i></p>
@@ -539,11 +538,46 @@ const L13 = {
   ],
 };
 
+const L_REV_POSS = {
+  id: "ap-rev-poss",
+  revise: ["ap-09", "ap-10", "ap-11", "ap-12", "ap-13"],
+  titre: "Révision des possessifs",
+  bloc: "Possessifs",
+  leurres: leurresAuto,
+  aide: `
+    <p>Tous les possessifs mélangés : adjectifs, famille et pronoms.</p>
+    ${TABLEAU_POSS}
+    <p>Famille au singulier : pas d'article (<b>mio</b> padre), sauf avec loro, mamma/papà, diminutif ou adjectif.</p>
+    <p class="attention">⚠️ Attention aux mots qui <b>changent de genre</b> : le possessif suit le nom <b>italien</b>.<br>
+    <i>ma fleur</i> = <b>il mio</b> fiore, <i>mon stylo</i> = <b>la mia</b> penna, <i>ses dents</i> = <b>i suoi</b> denti.</p>`,
+  items: [
+    // Genre différent du français : la difficulté propre à cette révision.
+    "ma fleur|[il mio] fiore", "mon stylo|[la mia] penna", "ton sac|[la tua] borsa", "sa dent|[il suo] dente",
+    "ma table|[il mio] tavolo", "ta cuillère|[il tuo] cucchiaio", "ta glace|[il tuo] gelato", "ta botte|[il tuo] stivale",
+    "son erreur|[il suo] sbaglio", "son gâteau|[la sua] torta", "ton dos|[la tua] schiena",
+    "notre couleur|[il nostro] colore", "votre gâteau|[la vostra] torta", "leur table|[il loro] tavolo", "leur choix|[la loro] scelta",
+    "mes fleurs|[i miei] fiori (il fiore)", "tes stylos|[le tue] penne (la penna)", "ses dents|[i suoi] denti (il dente)",
+    "nos tables|[i nostri] tavoli (il tavolo)", "vos sacs|[le vostre] borse (la borsa)",
+    "leurs erreurs|[i loro] sbagli (lo sbaglio)", "leurs mensonges|[le loro] bugie (la bugia)",
+    "ta table et la mienne|il tuo tavolo e [il mio]", "ton sac et le sien|la tua borsa e [la sua]",
+    "mes gâteaux et les tiens|le mie torte e [le tue]", "vos fleurs et les nôtres|i vostri fiori e [i nostri]",
+    // Rappels des leçons du groupe.
+    "mon amie|[la mia] amica", "tes yeux|[i tuoi] occhi (l'occhio)", "mes sacs à dos|[i miei] zaini (lo zaino)",
+    "leur idée|[la loro] idea", "leurs clés|[le loro] chiavi (la chiave)", "votre sac à dos|[il vostro] zaino",
+    "nos amies|[le nostre] amiche (l'amica)",
+    "mon père|[mio] padre", "ma sœur|[mia] sorella", "ton oncle|[tuo] zio", "notre père|[nostro] padre",
+    "tes parents|[i tuoi] genitori (il genitore)", "leur mère|[la loro] madre", "ma maman|[la mia] mamma",
+    "mon petit frère|[il mio] fratellino", "mon grand frère|[il mio] fratello maggiore",
+    "notre école et la leur|la nostra scuola e [la loro]", "vos livres et les leurs|i vostri libri e [i loro]",
+  ],
+};
+
+// ---------- D. Tout le sujet ----------
 const L14 = {
   id: "ap-14",
   revise: "tout",
   titre: "Révision générale",
-  bloc: "Fin du sujet",
+  bloc: "Tout le sujet",
   leurres: leurresAuto,
   aide: `
     <p>Tout le sujet mélangé : articles définis, indéfinis, possessifs, famille et pronoms.</p>
@@ -562,7 +596,7 @@ const L14 = {
   items: [], // rempli ci-dessous avec toutes les autres leçons
 };
 
-const LECONS = [L1, L2, L3, L_GENRE, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14];
+const LECONS = [L1, L2, L3, L_GENRE, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L_REV_POSS, L14];
 L14.items = [...new Set(LECONS.filter((l) => l !== L14).flatMap((l) => l.items))];
 
 export const SUJET = {

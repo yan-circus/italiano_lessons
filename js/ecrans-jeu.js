@@ -1,15 +1,15 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.16.0";
-import { gains, totalPieces } from "./pieces.js?v=0.16.0";
-import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.16.0";
-import { svgAvatar } from "./avatars.js?v=0.16.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.16.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.16.0";
-import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.16.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.16.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.16.0";
-import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.16.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.17.0";
+import { gains, totalPieces } from "./pieces.js?v=0.17.0";
+import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.17.0";
+import { svgAvatar } from "./avatars.js?v=0.17.0";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.17.0";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.17.0";
+import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.17.0";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.17.0";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.17.0";
+import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.17.0";
 
 export const SUJETS = [ARTICLES, ADVERBES, PRESENT];
 

@@ -1,6 +1,6 @@
 # Sujet : Articles et possessifs
 
-Un seul sujet, 15 leçons, par ordre de difficulté. Chaque leçon a un texte d'aide (bouton « ? »).
+Un seul sujet, 16 leçons, par ordre de difficulté. Chaque leçon a un texte d'aide (bouton « ? »).
 
 Types de jeu : **choix avec indice**, **choix multiple** et **mot manquant** seulement.
 Indices : pour un pluriel, le singulier avec son article écrit dans l'item (`"les gâteaux|[le] torte (la torta)"`) ;
@@ -27,9 +27,11 @@ La numérotation affichée suit l'ordre ; les identifiants (`ap-01`…) ne chang
 12. **notre / votre / leur** — loro invariable. *la nostra casa, i vostri cani, il loro gatto*
 13. **La famille** — pas d'article au singulier + exceptions (loro, mamma/papà, diminutif, adjectif). *mio padre / i miei fratelli / il loro padre / la mia mamma / il mio fratellino*
 
-## D. Fin du sujet
 14. **Pronoms possessifs** — *il mio libro e il tuo (mon livre et le tien)*
-15. **Révision générale**
+15. **Révision des possessifs** (`ap-rev-poss`) — mélange, avec surtout des mots qui changent de genre. *ma fleur = il mio fiore*
+
+## D. Tout le sujet
+16. **Révision générale**
 
 ## Notes pour le contenu
 - Source des règles : explications fournies par l'utilisateur, corrigées (un' = « une » ; dei/degli/delle = partitifs ; lo aussi devant y, pn, i+voyelle ; exceptions famille ; pronoms possessifs ajoutés).

@@ -12,7 +12,8 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Sens : question en **français**, réponse en **italien**.
 - Chaque sujet choisit ses types de jeu. Le type le plus difficile **du sujet** sert pour la maîtrise. Ex. « Articles et possessifs » : choix avec indice + choix multiple + mot manquant (la réponse complète demanderait l'orthographe des noms, hors objectif).
 - Chaque leçon a un **texte d'aide** (détails et explications sur ses notions), ouvert par une icône **« ? »** placée à côté du nom de la leçon, sur l'écran de choix des leçons. L'aide n'est pas accessible pendant une partie.
-- Sujets détaillés : `docs/sujets/` (`articles-possessifs.md`, 15 leçons ; `adverbes.md`, 17 leçons ; `present-indicatif.md`, 12 leçons).
+- Un **groupe de leçons** se termine toujours par **sa révision** ; la révision générale est à part, en fin de sujet. (Exception : les pronoms du présent, simple introduction.)
+- Sujets détaillés : `docs/sujets/` (`articles-possessifs.md`, 16 leçons ; `adverbes.md`, 19 leçons ; `present-indicatif.md`, 14 leçons).
 
 ## Partie et progression
 - Une partie = **20 questions**.
@@ -26,7 +27,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 - Un type de jeu est **maîtrisé** sur une leçon après **3 parties réussies** (consécutives ou non).
 - Maîtriser un type plus difficile valide les types plus faciles de la même leçon.
 - Maîtriser une **révision** valide les leçons qu'elle couvre, dans le même type de jeu (et les plus faciles). Affiché « ✓ par révision », avec les étoiles réellement gagnées.
-  - Articles : 5 → 1 à 4, 9 → 6 à 8. Adverbes : 7 → 1 à 6. Présent : 5 → 2 à 4. Révision générale → toutes les leçons simples du sujet.
+  - Articles : 5 → 1 à 4, 9 → 6 à 8, 15 → 10 à 14. Adverbes : 7 → 1 à 6, 12 → 8 à 11, 18 → 13 à 17. Présent : 5 → 2 à 4, 9 → 6 à 8, 13 → 10 à 12. Révision générale → toutes les leçons simples du sujet.
   - Une révision n'est **jamais validée par une autre** : elle a ses propres difficultés (genres différents mélangés au reste). Ne pas rééquilibrer ses questions.
   - Dans le contenu : champ `revise` (liste d'ids, ou `"tout"`).
 - Le joueur peut commencer par n'importe quel type.

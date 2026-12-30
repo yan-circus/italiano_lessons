@@ -1,4 +1,4 @@
-// Sujet : Les adverbes (17 leçons). Voir docs/sujets/adverbes.md
+// Sujet : Les adverbes (19 leçons). Voir docs/sujets/adverbes.md
 // Item : "français|italien", la partie à trouver entre [crochets]. Dans les crochets, on écrit
 // la réponse à montrer ; les synonymes acceptés viennent de SYNONYMES (ou s'ajoutent avec « / »).
 
@@ -54,7 +54,7 @@ const vocab = (...lignes) => `<table class="tableau"><tr><th>Italien</th><th>Fra
 const L1 = {
   id: "av-01",
   titre: "Aujourd'hui, hier, demain…",
-  bloc: "Temps",
+  bloc: "Temps, fréquence, lieu",
   choix: ["oggi", "ieri", "domani", "adesso", "stamattina", "stasera", "stanotte"],
   aide: `
     ${vocab("oggi = aujourd'hui", "ieri = hier", "domani = demain", "adesso / ora = maintenant",
@@ -94,7 +94,7 @@ const L1 = {
 const L2 = {
   id: "av-02",
   titre: "Avant, après, tôt, tard…",
-  bloc: "Temps",
+  bloc: "Temps, fréquence, lieu",
   choix: ["prima", "dopo", "presto", "tardi", "subito", "finalmente"],
   aide: `
     ${vocab("prima = avant / d'abord", "dopo = après", "poi = ensuite / puis", "presto = tôt / bientôt",
@@ -134,7 +134,7 @@ const L2 = {
 const L3 = {
   id: "av-03",
   titre: "Déjà, encore, pas encore",
-  bloc: "Temps",
+  bloc: "Temps, fréquence, lieu",
   choix: ["già", "ancora", "recentemente", "subito", "finalmente"],
   aide: `
     ${vocab("già = déjà", "ancora = encore", "non… ancora = ne… pas encore", "recentemente = récemment",
@@ -176,7 +176,7 @@ const L3 = {
 const L4 = {
   id: "av-04",
   titre: "Toujours, souvent, jamais…",
-  bloc: "Fréquence",
+  bloc: "Temps, fréquence, lieu",
   choix: ["sempre", "spesso", "di solito", "a volte", "raramente", "mai"],
   aide: `
     <p>Du plus fréquent au moins fréquent :</p>
@@ -218,7 +218,7 @@ const L4 = {
 const L5 = {
   id: "av-05",
   titre: "Ici, là, dedans, dehors…",
-  bloc: "Lieu",
+  bloc: "Temps, fréquence, lieu",
   choix: ["qui", "lì", "dentro", "fuori", "sopra", "sotto"],
   aide: `
     ${vocab("qui / qua = ici", "lì / là = là, là-bas", "dentro = dedans, à l'intérieur", "fuori = dehors",
@@ -257,7 +257,7 @@ const L5 = {
 const L6 = {
   id: "av-06",
   titre: "Devant, derrière, près, loin…",
-  bloc: "Lieu",
+  bloc: "Temps, fréquence, lieu",
   choix: ["davanti", "dietro", "vicino", "lontano", "a destra", "a sinistra", "avanti", "indietro", "ovunque", "altrove"],
   aide: `
     ${vocab("davanti = devant", "dietro = derrière", "vicino = près", "lontano = loin", "a destra = à droite",
@@ -303,7 +303,7 @@ const L7 = {
   id: "av-07",
   revise: ["av-01", "av-02", "av-03", "av-04", "av-05", "av-06"],
   titre: "Révision : temps, fréquence, lieu",
-  bloc: "Lieu",
+  bloc: "Temps, fréquence, lieu",
   leurres: leurresAuto,
   aide: `
     <p>Les six premières leçons mélangées. Les paires à connaître :</p>
@@ -326,7 +326,7 @@ const L7 = {
 const L8 = {
   id: "av-08",
   titre: "Beaucoup, peu, trop, assez…",
-  bloc: "Quantité",
+  bloc: "Quantité et manière",
   choix: ["molto", "poco", "troppo", "abbastanza", "più", "meno", "quasi", "circa", "solo", "completamente"],
   aide: `
     ${vocab("molto = très / beaucoup", "poco = peu", "troppo = trop", "abbastanza = assez", "più = plus", "meno = moins",
@@ -370,7 +370,7 @@ const L8 = {
 const L9 = {
   id: "av-09",
   titre: "Molto : invariable ou accordé ?",
-  bloc: "Quantité",
+  bloc: "Quantité et manière",
   choix: ["molto", "molta", "molti", "molte"],
   aide: `
     <p><b>Avec un adjectif, un verbe ou un adverbe</b>, molto ne change jamais (« très », « beaucoup ») :</p>
@@ -419,7 +419,7 @@ const L9 = {
 const L10 = {
   id: "av-10",
   titre: "Bien, mal, mieux, ensemble…",
-  bloc: "Manière",
+  bloc: "Quantité et manière",
   choix: ["bene", "male", "meglio", "peggio", "così", "insieme", "piano", "forte", "volentieri"],
   aide: `
     ${vocab("bene = bien", "male = mal", "meglio = mieux", "peggio = pire / plus mal", "così = ainsi / comme ça",
@@ -460,7 +460,7 @@ const L10 = {
 const L11 = {
   id: "av-11",
   titre: "Former un adverbe en -mente",
-  bloc: "Manière",
+  bloc: "Quantité et manière",
   leurres: leurresMente,
   aide: `
     <p>Comme « -ment » en français, l'italien ajoute <b>-mente</b> à l'adjectif :</p>
@@ -503,7 +503,7 @@ const L11 = {
 const L12 = {
   id: "av-12",
   titre: "Oui, non, peut-être…",
-  bloc: "Dans la phrase",
+  bloc: "Dans la phrase, expressions",
   choix: ["sì", "no", "forse", "davvero", "certamente", "probabilmente", "assolutamente"],
   aide: `
     ${vocab("sì = oui", "no = non", "forse = peut-être", "probabilmente = probablement", "davvero = vraiment",
@@ -544,7 +544,7 @@ const L12 = {
 const L13 = {
   id: "av-13",
   titre: "La négation : non, affatto, neanche…",
-  bloc: "Dans la phrase",
+  bloc: "Dans la phrase, expressions",
   choix: ["non", "affatto", "neanche", "anche", "mai"],
   aide: `
     <p>Pour dire « ne… pas », on met simplement <b>non</b> devant le verbe :<br>
@@ -586,7 +586,7 @@ const L13 = {
 const L14 = {
   id: "av-14",
   titre: "Où, quand, comment, pourquoi…",
-  bloc: "Dans la phrase",
+  bloc: "Dans la phrase, expressions",
   choix: ["dove", "quando", "come", "perché", "quanto", "da dove", "fino a quando", "da quanto tempo"],
   aide: `
     ${vocab("dove = où", "quando = quand", "come = comment", "perché = pourquoi (et parce que)", "quanto = combien",
@@ -627,7 +627,7 @@ const L14 = {
 const L15 = {
   id: "av-15",
   titre: "Heureusement, malheureusement…",
-  bloc: "Expressions",
+  bloc: "Dans la phrase, expressions",
   choix: ["purtroppo", "per fortuna", "di nuovo", "all'improvviso", "almeno", "per esempio", "allora"],
   aide: `
     ${vocab("purtroppo = malheureusement", "per fortuna = heureusement", "di nuovo = de nouveau",
@@ -664,7 +664,7 @@ const L15 = {
 const L16 = {
   id: "av-16",
   titre: "En réalité, tôt ou tard…",
-  bloc: "Expressions",
+  bloc: "Dans la phrase, expressions",
   choix: ["in realtà", "in generale", "prima o poi", "a poco a poco", "d'ora in poi", "comunque"],
   aide: `
     ${vocab("in realtà = en réalité", "in generale = en général", "prima o poi = tôt ou tard", "a poco a poco = petit à petit",
@@ -699,11 +699,42 @@ const L16 = {
   ]),
 };
 
+const L_REV_QUANTITE = {
+  id: "av-rev-quantite",
+  revise: ["av-08", "av-09", "av-10", "av-11"],
+  titre: "Révision : quantité et manière",
+  bloc: "Quantité et manière",
+  leurres: leurresAuto,
+  aide: `
+    <p>Les leçons de quantité et de manière mélangées. À retenir :</p>
+    ${vocab("molto, poco = très / beaucoup, peu", "troppo, abbastanza = trop, assez", "più, meno = plus, moins",
+      "bene, male = bien, mal", "meglio, peggio = mieux, plus mal", "così, insieme = comme ça, ensemble")}
+    <p class="attention">💡 <b>Molto</b> ne change pas devant un adjectif ou après un verbe (<i>molto bella</i>),
+    mais s'accorde devant un nom (<i>molta acqua</i>, <i>molti libri</i>).<br>
+    💡 En <b>-mente</b> : on part du féminin (lento → lent<b>a</b>mente) ; les adjectifs en <b>-le</b> et <b>-re</b> perdent
+    leur <b>-e</b> (facile → facilmente).</p>`,
+  items: [], // rempli ci-dessous
+};
+
+const L_REV_PHRASE = {
+  id: "av-rev-phrase",
+  revise: ["av-12", "av-13", "av-14", "av-15", "av-16"],
+  titre: "Révision : phrase et expressions",
+  bloc: "Dans la phrase, expressions",
+  leurres: leurresAuto,
+  aide: `
+    <p>Oui, non, la négation, les questions et les expressions mélangés. À retenir :</p>
+    ${vocab("sì, no, forse = oui, non, peut-être", "non… affatto, neanche = pas du tout, même pas", "dove, quando, come = où, quand, comment",
+      "perché = pourquoi / parce que", "purtroppo, per fortuna = malheureusement, heureusement", "in realtà, prima o poi = en réalité, tôt ou tard")}
+    <p class="attention">⚠️ Accents : sì, perché, in realtà.</p>`,
+  items: [], // rempli ci-dessous
+};
+
 const L17 = {
   id: "av-17",
   revise: "tout",
   titre: "Révision générale",
-  bloc: "Expressions",
+  bloc: "Tout le sujet",
   leurres: leurresAuto,
   aide: `
     <p>Tout le sujet mélangé. Les adverbes à connaître en priorité :</p>
@@ -715,10 +746,13 @@ const L17 = {
   items: [], // rempli ci-dessous
 };
 
-const LECONS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15, L16, L17];
+const LECONS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L_REV_QUANTITE,
+  L12, L13, L14, L15, L16, L_REV_PHRASE, L17];
 const melange = (lecons) => [...new Set(lecons.flatMap((l) => l.items))];
 L7.items = melange([L1, L2, L3, L4, L5, L6]);
-L17.items = melange(LECONS.filter((l) => l !== L7 && l !== L17));
+L_REV_QUANTITE.items = melange([L8, L9, L10, L11]);
+L_REV_PHRASE.items = melange([L12, L13, L14, L15, L16]);
+L17.items = melange(LECONS.filter((l) => !l.revise));
 
 // ---------- Leurres ----------
 /** Adverbes en -mente : on se trompe sur la voyelle de liaison (lentamente → lentomente, lentemente). */

@@ -1,4 +1,4 @@
-// Sujet : Le présent de l'indicatif (12 leçons). Voir docs/sujets/present-indicatif.md
+// Sujet : Le présent de l'indicatif (14 leçons). Voir docs/sujets/present-indicatif.md
 // Item : "français|italien", la forme conjuguée à trouver entre [crochets].
 // L'infinitif (indice), les synonymes et les mauvais choix sont déduits de la forme conjuguée.
 
@@ -78,6 +78,9 @@ function leurresEssereAvere(reponse) {
   return [VERBES[infinitif === "essere" ? "avere" : "essere"].formes[p], formes[(p + 3) % 6]];
 }
 
+/** Révision d'essere et avere : confusion entre les deux verbes, et erreurs typiques (anno, sonno). */
+const leurresRevisionEssereAvere = (reponse) => [...leurresEssereAvere(reponse), ...analyser(reponse).erreurs[analyser(reponse).p]];
+
 // ---------- Tableaux de l'aide ----------
 const tableau = (entetes, lignes) => `<table class="tableau"><tr>${entetes.map((e) => `<th>${e}</th>`).join("")}</tr>${
   lignes.map((l) => `<tr>${l.map((c, i) => `<td>${i ? `<b>${c}</b>` : c}</td>`).join("")}</tr>`).join("")}</table>`;
@@ -95,7 +98,7 @@ const NOM_PERSONNE = {
 const L1 = {
   id: "pi-01",
   titre: "Les pronoms : io, tu, lui…",
-  bloc: "Verbes réguliers",
+  bloc: "Pour commencer",
   aide: `
     ${vocab("je = io", "tu = tu", "il = lui", "elle = lei", "nous = noi", "vous = voi", "ils / elles = loro")}
     <p><b>Loro</b> sert pour <i>ils</i> et pour <i>elles</i>.</p>
@@ -434,11 +437,25 @@ const L8 = {
   ],
 };
 
+const L_REV_ESSERE = {
+  id: "pi-rev-essere",
+  revise: ["pi-06", "pi-07", "pi-08"],
+  titre: "Révision : essere et avere",
+  bloc: "Essere et avere",
+  leurres: leurresRevisionEssereAvere,
+  aide: `
+    <p>Les deux verbes mélangés.</p>
+    ${conjugaison("essere", "avere")}
+    <p class="attention">⚠️ Le verbe change parfois par rapport au français : <b>ho</b> fretta (je <i>suis</i> pressé),
+    <b>ho</b> il raffreddore (je <i>suis</i> enrhumé), <b>sono</b> fortunato (j'<i>ai</i> de la chance).</p>
+    <p>À l'écrit : <b>è</b> avec un accent, <b>ho, hai, ha, hanno</b> avec un h.</p>`,
+}; // items : plus bas
+
 // ---------- Verbes irréguliers ----------
 const L9 = {
   id: "pi-09",
   titre: "Andare et venire",
-  bloc: "Verbes irréguliers",
+  bloc: "Verbes irréguliers et en -isc-",
   aide: `
     ${conjugaison("andare", "venire")}
     <p><b>Andare</b> = aller, <b>venire</b> = venir.</p>
@@ -488,7 +505,7 @@ const L9 = {
 const L10 = {
   id: "pi-10",
   titre: "Fare (faire)",
-  bloc: "Verbes irréguliers",
+  bloc: "Verbes irréguliers et en -isc-",
   aide: `
     ${conjugaison("fare")}
     <p class="attention">💡 Deux <b>c</b> à <i>io</i> et <i>noi</i> : <b>faccio, facciamo</b>. Deux <b>n</b> à <i>loro</i> : <b>fanno</b>,
@@ -529,7 +546,7 @@ const L10 = {
 const L11 = {
   id: "pi-11",
   titre: "Capisco, finisco… ou dormo ?",
-  bloc: "Verbes en -isc-",
+  bloc: "Verbes irréguliers et en -isc-",
   aide: `
     <p>Certains verbes en -IRE ajoutent <b>-isc-</b> avant la terminaison, sauf à <i>noi</i> et <i>voi</i> :</p>
     ${conjugaison("capire", "finire", "dormire")}
@@ -582,12 +599,25 @@ const L11 = {
   ]),
 };
 
-// ---------- Révision ----------
+const L_REV_IRREGULIERS = {
+  id: "pi-rev-irreguliers",
+  revise: ["pi-09", "pi-10", "pi-11"],
+  titre: "Révision : irréguliers et -isc-",
+  bloc: "Verbes irréguliers et en -isc-",
+  aide: `
+    <p>Andare, venire, fare et les verbes en -isc- mélangés.</p>
+    ${conjugaison("andare", "venire", "fare")}
+    ${conjugaison("capire", "dormire")}
+    <p class="attention">💡 Avec -isc- : capire, finire, preferire, pulire, spedire. Sans -isc- : dormire, partire, aprire, sentire.<br>
+    💡 Jamais de -isc- à <i>noi</i> et <i>voi</i> : <b>capiamo, capite</b>.</p>`,
+}; // items : plus bas
+
+// ---------- Révision générale ----------
 const L12 = {
   id: "pi-12",
   revise: "tout",
   titre: "Révision générale",
-  bloc: "Révision",
+  bloc: "Tout le sujet",
   aide: `
     <p>Cette leçon mélange tout le sujet.</p>
     ${terminaisons("are", "ere", "ire", "isc")}
@@ -595,10 +625,12 @@ const L12 = {
     ${conjugaison("andare", "venire", "fare")}`,
 };
 
-const LECONS = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12];
+const LECONS = [L1, L2, L3, L4, L5, L6, L7, L8, L_REV_ESSERE, L9, L10, L11, L_REV_IRREGULIERS, L12];
 // Une phrase française présente dans deux leçons n'est gardée qu'une fois.
-L12.items = [...new Map(LECONS.filter((l) => l !== L5 && l !== L12)
-  .flatMap((l) => l.items).map((t) => [t.split("|")[0], t])).values()];
+const melange = (lecons) => [...new Map(lecons.flatMap((l) => l.items).map((t) => [t.split("|")[0], t])).values()];
+L_REV_ESSERE.items = melange([L6, L7, L8]);
+L_REV_IRREGULIERS.items = melange([L9, L10, L11]);
+L12.items = melange(LECONS.filter((l) => !l.revise));
 for (const l of LECONS) l.leurres ??= leurres;
 
 export const SUJET = {

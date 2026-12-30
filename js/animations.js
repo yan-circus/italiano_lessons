@@ -1,6 +1,6 @@
 // Animations ludiques. Passer une ligne à false suffit pour couper une animation.
 
-import { nombre } from "./ui.js?v=0.16.0";
+import { nombre } from "./ui.js?v=0.17.0";
 
 export const ANIMATIONS = {
   cercles: true,    // les cercles du fond se promènent
