@@ -1,7 +1,7 @@
 // Animations ludiques. Passer une ligne à false suffit pour couper une animation.
 
-import { MOTIFS_CONFETTIS } from "./boutique.js?v=0.18.0";
-import { nombre } from "./ui.js?v=0.18.0";
+import { MOTIFS_CONFETTIS } from "./boutique.js?v=0.18.1";
+import { nombre } from "./ui.js?v=0.18.1";
 
 export const ANIMATIONS = {
   cercles: true,    // les cercles du fond se promènent

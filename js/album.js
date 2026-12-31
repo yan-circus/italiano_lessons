@@ -2,7 +2,7 @@
 // Rien n'est stocké : l'album se déduit des parties jouées, comme la maîtrise.
 // id de leçon : [dessin, nom italien, explication]
 
-import { etatLecon } from "./progression.js?v=0.18.0";
+import { etatLecon } from "./progression.js?v=0.18.1";
 
 export const THEMES = { "articles-possessifs": "À table !", adverbes: "Villes et paysages", "present-indicatif": "La vie italienne" };
 

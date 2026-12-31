@@ -4,8 +4,8 @@
 //   { genre: "achat", objet, prix, date }        { genre: "aide", objet: "pouce" | "chance", prix, date }
 //   { genre: "don", pieces | objet, a, aNom, date }   { genre: "recu", pieces | objet, de, deNom, date }
 
-import { totalPieces } from "./pieces.js?v=0.18.0";
-import { MONSTRES_A_VENDRE } from "./avatars.js?v=0.18.0";
+import { totalPieces } from "./pieces.js?v=0.18.1";
+import { MONSTRES_A_VENDRE } from "./avatars.js?v=0.18.1";
 
 export const AIDES = {
   pouce: { nom: "Coup de pouce", prix: 150 },

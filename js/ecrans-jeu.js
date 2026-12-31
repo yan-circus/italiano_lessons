@@ -1,17 +1,17 @@
 // Écrans du jeu : sujets, leçons, partie, résultat.
 
-import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.18.0";
-import { AIDES, solde } from "./boutique.js?v=0.18.0";
-import { VIGNETTES, vignettesObtenues } from "./album.js?v=0.18.0";
-import { gains } from "./pieces.js?v=0.18.0";
-import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.18.0";
-import { svgAvatar } from "./avatars.js?v=0.18.0";
-import { creerClavier, ecranTactile } from "./clavier.js?v=0.18.0";
-import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.18.0";
-import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.18.0";
-import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.18.0";
-import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.18.0";
-import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.18.0";
+import { h, brut, afficher, modale, etoiles, dessinEtoiles, bourse, nombre } from "./ui.js?v=0.18.1";
+import { AIDES, solde } from "./boutique.js?v=0.18.1";
+import { VIGNETTES, vignettesObtenues } from "./album.js?v=0.18.1";
+import { gains } from "./pieces.js?v=0.18.1";
+import { entree, bravo, rate, flamme, defiler, confettis, verserPieces } from "./animations.js?v=0.18.1";
+import { svgAvatar } from "./avatars.js?v=0.18.1";
+import { creerClavier, ecranTactile } from "./clavier.js?v=0.18.1";
+import { typesDuSujet, QUESTIONS_PAR_PARTIE, REUSSITES_POUR_MAITRISE, tirerQuestions, propositions, texteATrou, estJuste, normaliser } from "./jeu.js?v=0.18.1";
+import { etatLecon, etatSujet, estReussie, leconsCouvertes } from "./progression.js?v=0.18.1";
+import { SUJET as ARTICLES } from "./contenu/articles-possessifs.js?v=0.18.1";
+import { SUJET as ADVERBES } from "./contenu/adverbes.js?v=0.18.1";
+import { SUJET as PRESENT } from "./contenu/present-indicatif.js?v=0.18.1";
 
 export const SUJETS = [ARTICLES, ADVERBES, PRESENT];
 
@@ -105,6 +105,23 @@ function carteLecon(ctx, sujet, lecon, num, derniere) {
 }
 
 // ---------- Partie ----------
+/** Taille minimale (px) d'une phrase réduite : en dessous, elle passe sur deux lignes. */
+const TAILLE_MINI = 17;
+
+/** Réduit la police d'une phrase trop longue pour qu'elle tienne sur une ligne. */
+function ajusterPhrase(p) {
+  const hauteur = (retourALaLigne) => {
+    p.style.whiteSpace = retourALaLigne ? "" : "nowrap";
+    return p.offsetHeight;
+  };
+  let taille = parseFloat(getComputedStyle(p).fontSize);
+  // Plus haute avec retour à la ligne que sans : elle prend plusieurs lignes.
+  while (hauteur(false) < hauteur(true) && taille > TAILLE_MINI) {
+    taille = Math.max(TAILLE_MINI, taille - 0.5);
+    p.style.fontSize = `${taille}px`;
+  }
+}
+
 export function ecranPartie(ctx, sujet, lecon, type) {
   (ctx.dernieres ??= {})[sujet.id] = lecon.id; // même si la partie est quittée avant la fin
   const questions = tirerQuestions(lecon);
@@ -283,6 +300,9 @@ export function ecranPartie(ctx, sujet, lecon, type) {
     }
 
     zone.replaceChildren(h("div", { class: "carte question" }, ...enonce, saisie), aides, retour);
+    zone.querySelectorAll(".fr, .it").forEach(ajusterPhrase);
+    // Si l'énoncé reste trop haut, on remonte la page pour que le champ soit au-dessus du clavier.
+    if (clavier) saisie.scrollIntoView({ block: "nearest" });
     if (!aide && ctx.depenser && type.id !== "complet") aides.append(boutonAide("pouce", pouce));
   }
 

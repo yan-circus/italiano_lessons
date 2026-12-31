@@ -1,14 +1,14 @@
 // Écrans autour des pièces : boutique, mon joueur, album, cadeaux.
 // ctx : voir main.js (joueur, joueurs, parties, mouvements, depenser, modifier, offrir, retour).
 
-import { h, brut, afficher, modale, bourse, nombre } from "./ui.js?v=0.18.0";
-import { svgAvatar, AVATARS } from "./avatars.js?v=0.18.0";
-import { RAYONS, ARTICLES, MOTIFS_CONFETTIS, article, solde, inventaire, porter, estPorte } from "./boutique.js?v=0.18.0";
-import { svgDecor } from "./decors.js?v=0.18.0";
-import { THEMES, VIGNETTES, vignettesObtenues } from "./album.js?v=0.18.0";
-import { messageErreur } from "./firebase.js?v=0.18.0";
-import { confettis } from "./animations.js?v=0.18.0";
-import { SUJETS } from "./ecrans-jeu.js?v=0.18.0";
+import { h, brut, afficher, modale, bourse, nombre } from "./ui.js?v=0.18.1";
+import { svgAvatar, AVATARS } from "./avatars.js?v=0.18.1";
+import { RAYONS, ARTICLES, MOTIFS_CONFETTIS, article, solde, inventaire, porter, estPorte } from "./boutique.js?v=0.18.1";
+import { svgDecor } from "./decors.js?v=0.18.1";
+import { THEMES, VIGNETTES, vignettesObtenues } from "./album.js?v=0.18.1";
+import { messageErreur } from "./firebase.js?v=0.18.1";
+import { confettis } from "./animations.js?v=0.18.1";
+import { SUJETS } from "./ecrans-jeu.js?v=0.18.1";
 
 const prix = (n) => h("span", { class: "prix" }, h("span", { class: "piece" }), nombre(n));
 const haut = (ctx, titre) => [

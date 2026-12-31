@@ -1,13 +1,13 @@
-import { VERSION } from "./version.js?v=0.18.0";
-import { h, afficher } from "./ui.js?v=0.18.0";
-import { initAnimations } from "./animations.js?v=0.18.0";
-import { ecouterConnexion, listerJoueurs, stockageJoueur, modifierJoueur, offrir, messageErreur, EMULATEUR } from "./firebase.js?v=0.18.0";
-import { ecranAccueil, ecranJoueurs, ecranAjoutJoueur, demanderDeconnexion, barreJoueur } from "./ecrans-compte.js?v=0.18.0";
-import { ecranSujets } from "./ecrans-jeu.js?v=0.18.0";
-import { ecranBoutique, ecranMonJoueur, ecranAlbum, ecranCadeaux, annoncerCadeaux } from "./ecrans-boutique.js?v=0.18.0";
-import { article, estPorte, porter } from "./boutique.js?v=0.18.0";
-import { appliquerDecor } from "./decors.js?v=0.18.0";
-import { ecranStats } from "./ecrans-stats.js?v=0.18.0";
+import { VERSION } from "./version.js?v=0.18.1";
+import { h, afficher } from "./ui.js?v=0.18.1";
+import { initAnimations } from "./animations.js?v=0.18.1";
+import { ecouterConnexion, listerJoueurs, stockageJoueur, modifierJoueur, offrir, messageErreur, EMULATEUR } from "./firebase.js?v=0.18.1";
+import { ecranAccueil, ecranJoueurs, ecranAjoutJoueur, demanderDeconnexion, barreJoueur } from "./ecrans-compte.js?v=0.18.1";
+import { ecranSujets } from "./ecrans-jeu.js?v=0.18.1";
+import { ecranBoutique, ecranMonJoueur, ecranAlbum, ecranCadeaux, annoncerCadeaux } from "./ecrans-boutique.js?v=0.18.1";
+import { article, estPorte, porter } from "./boutique.js?v=0.18.1";
+import { appliquerDecor } from "./decors.js?v=0.18.1";
+import { ecranStats } from "./ecrans-stats.js?v=0.18.1";
 
 document.getElementById("version").textContent = `v${VERSION}` + (EMULATEUR ? " · émulateur" : "");
 initAnimations();

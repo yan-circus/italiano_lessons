@@ -44,6 +44,7 @@ Décisions prises avec l'utilisateur. Les valeurs chiffrées sont provisoires et
 
 ## Clavier à l'écran
 - Sur téléphone et tablette, « Mot manquant » utilise le clavier du jeu à la place de celui de l'appareil. Sur ordinateur : clavier physique.
+- Une phrase trop longue pour l'écran est écrite plus petit pour tenir sur une ligne (minimum 17 px, ensuite deux lignes). Le champ de saisie reste toujours visible au-dessus du clavier.
 - AZERTY **minuscule** à la largeur de l'écran, avec l'apostrophe, espace, ⌫ et OK. Les touches gardent toujours la même place.
 - ⌫ est à droite du `p`, loin de OK : en jouant vite, on validait par erreur en voulant corriger.
 - Les lettres absentes des réponses de la **leçon** sont **grisées et inactives** (calcul automatique ; jamais par question, ce qui donnerait la réponse).
